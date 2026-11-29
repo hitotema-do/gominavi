@@ -182,7 +182,7 @@ def build_town(ward, town, data, start, same, fy):
                 parts.append(f'  <p><strong style="color:{KINDS[k][2]}">{e(KINDS[k][0])}</strong>がお休みの日：{"、".join(md(z) for z in v["off"])}</p>')
             if v["other"]:
                 parts.append(f'  <p><strong style="color:{KINDS[k][2]}">{e(KINDS[k][0])}</strong>がいつもと違う曜日にある日：{"、".join(md(z) for z in v["other"])}</p>')
-        parts.append("  <p>12月31日〜1月3日は、すべてのごみの収集がお休みです。</p>")
+        parts.append('  <p>12月31日〜1月3日は、すべてのごみの収集がお休みです。<a href="../nenmatsu/">年末年始のごみのまとめ</a></p>')
 
     if same:
         parts.append(f"  <h2>{e(wn)}で同じ収集日の町</h2>")
