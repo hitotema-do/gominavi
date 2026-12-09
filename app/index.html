@@ -250,6 +250,16 @@
   .more-use .btns .line { background: #06C755; border-color: #06C755; color: #fff; }
   .more-use .btns .copy { background: var(--soft); border-color: var(--soft); }
   @media (prefers-color-scheme: dark) { .more-use .btns .x { background: #fff; border-color: #fff; color: #000; } }
+  /* お知らせの帯（年末年始・町ごとの祝日のお休み）。日付は収集日のデータから自動で決める */
+  .notice { display: flex; align-items: center; gap: 4px; border-radius: 12px; margin-bottom: 10px; background: var(--warn-bg); color: var(--warn-ink); font-size: 14px; line-height: 1.45; }
+  .notice.info { background: var(--soft); color: var(--ink); border: 1px solid var(--line); }
+  .notice a { flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px 4px 10px 12px; color: inherit; text-decoration: none; }
+  .notice .ic { font-size: 18px; }
+  .notice .tx { flex: 1; }
+  .notice .go { font-size: 18px; opacity: .7; }
+  .notice .x { border: 0; background: none; color: inherit; opacity: .6; font-size: 18px; padding: 10px 12px; cursor: pointer; }
+  #notice:empty { display: none; }
+  #notice { margin-bottom: 4px; }
   .banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
   .error { text-align: center; padding: 40px 8px; color: var(--sub); }
   /* よくある質問（ふだんは見出し1行だけ） */
@@ -321,6 +331,7 @@
       <button class="link-btn" id="changeArea" data-i="changeArea">地域を変更</button>
     </div>
   </header>
+  <div id="notice"></div>
 
   <!-- 地域の選択 -->
   <main id="setup" hidden>
@@ -771,6 +782,10 @@
       today: "今日", tomorrow: "明日", dayAfter: "あさって",
       until: (n) => n === 0 ? "今日" : n === 1 ? "明日" : n === 2 ? "あさって" : `${n}日後`,
       noCollection: "収集なし",
+      noticeClose: "このお知らせを閉じる",
+      noticeYearEnd: (last, first) => `年末年始のごみ：<b>年内は${last}まで</b>、年始は${first}から`,
+      noticeYearEndOff: (to, first) => `<b>${to}まで、ふだんのごみ収集はお休み</b>です。${first}から通常どおり`,
+      noticeSkip: (d, kind, next) => `<b>${d}は${kind}の収集がありません。</b>${next ? `次は${next}` : ""}`,
       sharedArea: (a) => `リンクで送られた地域（${esc(a)}）を表示しています。`,
       keepArea: "この地域を保存する",
       backMine: (t) => `${esc(t)}に戻る`,
@@ -806,6 +821,10 @@
       today: "Today", tomorrow: "Tomorrow", dayAfter: "Day after tomorrow",
       until: (n) => n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`,
       noCollection: "No collection",
+      noticeClose: "Close this notice",
+      noticeYearEnd: (last, first) => `New Year holidays: <b>last collection ${last}</b>, resumes ${first}`,
+      noticeYearEndOff: (to, first) => `<b>No regular collection until ${to}.</b> It resumes ${first}`,
+      noticeSkip: (d, kind, next) => `<b>No collection of ${kind} on ${d}.</b>${next ? ` Next: ${next}` : ""}`,
       sharedArea: (a) => `Showing the area from a shared link (${esc(a)}).`,
       keepArea: "Save this area",
       backMine: (t) => `Back to ${esc(t)}`,
@@ -914,6 +933,9 @@
     $("main").hidden = true; $("areaBox").hidden = true; $("calView").hidden = true;
     $("setup").hidden = false; $("stepWard").hidden = false; $("stepTown").hidden = true;
     window.scrollTo(0, 0);
+    $("notice").innerHTML = ""; // 前の町のお知らせを残さない
+    // 町を選ぶ前は、年末年始のお知らせだけを出す（お休みの日は全区で同じなので、中区のデータで決める）
+    getJSON("data/naka.json").then((d) => { if (!$("setup").hidden) renderNotice(d); }).catch(() => {});
     try {
       const { wards } = await loadWards();
       const byCode = Object.fromEntries(wards.map((w) => [w.code, w]));
@@ -1017,6 +1039,103 @@
     return L().until(n);
   }
 
+  // ---- お知らせの帯 ----
+  // 出す日・消す日・文の日付は、人が決めずに収集日のデータ（data/〇〇.json）から自動で決める。
+  // データは見張り番（watch.yml）が市の新しい日程表で作り直すので、毎年の手直しは要らない。
+  const NOTICE_KEY = "gominavi.noticeClosed";
+  const YEAR_END_LEAD = 16; // お休みの初日の何日前から出すか（2026年なら12/15）
+  const AREA_LEAD = 6;      // 町ごとのお休みを、何日前から出すか
+  const closedNotices = {
+    get() { try { const v = JSON.parse(localStorage.getItem(NOTICE_KEY)); return Array.isArray(v) ? v : []; } catch { return []; } },
+    add(id) { try { localStorage.setItem(NOTICE_KEY, JSON.stringify([id, ...this.get().filter((x) => x !== id)].slice(0, 20))); } catch {} },
+  };
+
+  // 年末年始のお休み：区のどの町も収集がない日が、1月1日をはさんで続くところ
+  function yearEnd(wardData, today) {
+    const start = fromYmd(wardData.start), groups = Object.values(wardData.groups);
+    const n = groups[0].d.length;
+    const os = groups.map((g) => new Set(g.o));
+    const busy = (i) => groups.some((g, j) => g.d[i] !== "-" || os[j].has(i));
+    const jan1 = new Date(today.getFullYear() + (today.getMonth() >= 6 ? 1 : 0), 0, 1);
+    const j = Math.round((jan1 - start) / DAY);
+    if (j < 1 || j >= n - 1 || busy(j)) return null;
+    let a = j, b = j;
+    while (a > 0 && !busy(a - 1)) a--;
+    while (b < n - 1 && !busy(b + 1)) b++;
+    if (a === 0 || b === n - 1 || b - a > 10) return null; // データの端や、おかしな長さのときは出さない
+    return { last: addDays(start, a - 1), from: addDays(start, a), to: addDays(start, b), first: addDays(start, b + 1) };
+  }
+
+  // 町ごとのお休み：ふだんはその曜日に毎週ある収集（可燃ごみなど）が、その日だけない
+  function areaSkips(today) {
+    const n = S.sched.d.length, cnt = {}, tot = [0, 0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < n; i++) {
+      const w = addDays(S.start, i).getDay(), k = S.sched.d[i];
+      tot[w]++;
+      if (k !== "-") cnt[k + w] = (cnt[k + w] || 0) + 1;
+    }
+    const usual = Object.keys(cnt).filter((kw) => cnt[kw] / tot[+kw[1]] >= 0.6); // 毎週ある種類と曜日
+    const out = [];
+    for (let i = 0; i <= AREA_LEAD; i++) {
+      const d = addDays(today, i), w = d.getDay(), have = kindsOn(d);
+      if (d < S.start || d > S.end) continue; // データの範囲の外（年度の替わり目など）は判定しない
+      usual.filter((kw) => +kw[1] === w && !have.includes(kw[0])).forEach((kw) => {
+        let next = null;
+        for (let x = addDays(d, 1); x <= S.end; x = addDays(x, 1)) if (kindsOn(x).includes(kw[0])) { next = x; break; }
+        out.push({ d, kind: kw[0], next });
+      });
+    }
+    return out;
+  }
+
+  function noticeHtml(id, cls, icon, text, href) {
+    return `<div class="notice${cls ? " " + cls : ""}" data-id="${id}"><a href="${href}"><span class="ic" aria-hidden="true">${icon}</span>`
+      + `<span class="tx">${text}</span><span class="go" aria-hidden="true">›</span></a>`
+      + `<button class="x" type="button" aria-label="${L().noticeClose}">×</button></div>`;
+  }
+
+  function renderNotice(wardData) {
+    try { drawNotice(wardData); } catch { $("notice").innerHTML = ""; } // 帯の失敗で画面全体を止めない
+  }
+  function drawNotice(wardData) {
+    const { today } = clock(), closed = closedNotices.get();
+    const list = [];
+    let ye = null;
+    try { ye = wardData && yearEnd(wardData, today); } catch {}
+    const mine = S && wardData === S.ward;
+    if (ye && mine) {
+      // 町を選んでいるときは、年内の最後・年始の最初を、その町のふだんの収集日（大型ごみを除く）で決め直す（町によって12/28や1/5のことがある）
+      const idx = (d) => Math.round((d - S.start) / DAY), has = (i) => S.sched.d[i] && S.sched.d[i] !== "-";
+      let a = idx(ye.from) - 1, b = idx(ye.to) + 1;
+      while (a >= 0 && !has(a)) a--;
+      while (b < S.sched.d.length && !has(b)) b++;
+      if (a >= 0 && idx(ye.from) - a <= 10) { ye.last = addDays(S.start, a); ye.from = addDays(ye.last, 1); }
+      if (b < S.sched.d.length && b - idx(ye.to) <= 10) { ye.first = addDays(S.start, b); ye.to = addDays(ye.first, -1); }
+    }
+    const inYearEnd = (d) => ye && d >= ye.from && d <= ye.to;
+    // 町ごとのお知らせを先に（自分の町のことなので）
+    if (mine && today <= S.end) {
+      try {
+        areaSkips(today).filter((s) => !inYearEnd(s.d)).forEach((s) => {
+          list.push(noticeHtml(`skip-${ymd(s.d)}-${s.kind}`, "info", "📅", L().noticeSkip(md(s.d), esc(kindName(s.kind)), s.next && md(s.next)), "#cal"));
+        });
+      } catch {}
+    }
+    if (ye && today >= addDays(ye.from, -YEAR_END_LEAD) && today < ye.first) {
+      const before = today < ye.from;
+      list.push(noticeHtml(`ye-${ymd(ye.from)}-${before ? "a" : "b"}`, "", "🎍",
+        before ? L().noticeYearEnd(md(ye.last), md(ye.first)) : L().noticeYearEndOff(md(ye.to), md(ye.first)), "nenmatsu/"));
+    }
+    $("notice").innerHTML = list.filter((h) => !closed.includes(h.match(/data-id="([^"]+)"/)[1])).join("");
+  }
+
+  $("notice").addEventListener("click", (e) => {
+    const box = e.target.closest(".notice");
+    if (!box) return;
+    if (e.target.closest(".x")) { closedNotices.add(box.dataset.id); box.remove(); return; }
+    if (e.target.closest('a[href="#cal"]')) { e.preventDefault(); $("openCal").click(); }
+  });
+
   // temporary: 共有リンクで別の地域を開いたとき（保存している地域は上書きしない）
   async function openMain(area, temporary = false) {
     if (!area) return openSetup();
@@ -1027,7 +1146,7 @@
       const [wardData, items] = await Promise.all([getJSON(`data/${area.ward}.json`), S?.items || getJSON("data/items.json"), isEn() && loadItemsEn()]);
       const sched = wardData.groups[area.group];
       if (!sched) return openSetup(); // 年度替わりでグループが無くなった場合は選び直し
-      S = { area, temporary, sched, oSet: new Set(sched.o), start: fromYmd(wardData.start), end: fromYmd(wardData.end), items };
+      S = { area, temporary, ward: wardData, sched, oSet: new Set(sched.o), start: fromYmd(wardData.start), end: fromYmd(wardData.end), items };
       $("range").textContent = `（${wardData.start.replace(/-/g, "/")}〜${wardData.end.replace(/-/g, "/")}）`;
     } catch { return showError(L().loadError); }
     buildIndex();
@@ -1042,6 +1161,7 @@
 
   function renderTop() {
     const { today, pastDeadline } = clock();
+    renderNotice(S.ward);
     const mine = store.get();
     $("banner").innerHTML = (S.temporary && mine
       ? `<div class="banner">${L().sharedArea(areaLabel(S.area))}
