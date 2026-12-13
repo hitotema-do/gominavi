@@ -132,6 +132,8 @@
   .day .kind { font-size: 21px; font-weight: 700; line-height: 1.3; }
   .day .kind + .kind { font-size: 16px; margin-top: 4px; }
   .day .none { font-size: 18px; color: var(--sub); }
+  /* 年内最後の印（12月だけ。データから自動で決める） */
+  .ylast { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; background: #c0392b; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 3px; white-space: nowrap; }
   .deadline { font-size: 13px; color: var(--sub); margin: 10px 2px 0; }
 
   /* 週間 */
@@ -783,6 +785,7 @@
       until: (n) => n === 0 ? "今日" : n === 1 ? "明日" : n === 2 ? "あさって" : `${n}日後`,
       noCollection: "収集なし",
       noticeClose: "このお知らせを閉じる",
+      yearLast: "年内最後",
       noticeYearEnd: (last, first) => `年末年始のごみ：<b>年内は${last}まで</b>、年始は${first}から`,
       noticeYearEndOff: (to, first) => `<b>${to}まで、ふだんのごみ収集はお休み</b>です。${first}から通常どおり`,
       noticeSkip: (d, kind, next) => `<b>${d}は${kind}の収集がありません。</b>${next ? `次は${next}` : ""}`,
@@ -822,6 +825,7 @@
       until: (n) => n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`,
       noCollection: "No collection",
       noticeClose: "Close this notice",
+      yearLast: "Last this year",
       noticeYearEnd: (last, first) => `New Year holidays: <b>last collection ${last}</b>, resumes ${first}`,
       noticeYearEndOff: (to, first) => `<b>No regular collection until ${to}.</b> It resumes ${first}`,
       noticeSkip: (d, kind, next) => `<b>No collection of ${kind} on ${d}.</b>${next ? ` Next: ${next}` : ""}`,
@@ -1034,6 +1038,14 @@
     return null;
   }
 
+  // その種類の、年内最後の収集日か（12月の日で、12/31までにもう同じ種類の収集が無い）。大型ごみは予約制なので除く
+  function isYearLast(kind, d) {
+    if (kind === "o" || d.getMonth() !== 11) return false;
+    for (let x = addDays(d, 1); x.getFullYear() === d.getFullYear(); x = addDays(x, 1)) if (kindsOn(x).includes(kind)) return false;
+    return true;
+  }
+  const yearLastTag = (kind, d) => isYearLast(kind, d) ? `<span class="ylast">${L().yearLast}</span>` : "";
+
   function untilLabel(d) {
     const n = Math.round((d - clock().today) / DAY);
     return L().until(n);
@@ -1179,7 +1191,7 @@
       }
       return `<div class="day" style="border-left-color:${KINDS[ks[0]].color}">
         <div class="label">${label}</div><div class="date">${md(d)}</div>
-        ${ks.map((k) => `<div class="kind" style="color:${KINDS[k].color}">${esc(kindName(k))}</div>`).join("")}
+        ${ks.map((k) => `<div class="kind" style="color:${KINDS[k].color}">${esc(kindName(k))}${yearLastTag(k, d)}</div>`).join("")}
       </div>`;
     };
     // 8:30を過ぎたら今日の分は出せないので、明日・あさってを表示（前の晩に見る想定）
@@ -1203,7 +1215,7 @@
       const d = nextDate(key);
       const rsv = key === "o" ? `<a class="rsv" href="${RESERVE_URL}" target="_blank" rel="noopener">${L().reserveHere}</a>` : "";
       return `<div class="kind-row"><span class="bar" style="background:${k.color}"></span><span class="n">${esc(kindName(key))}${rsv}</span>
-        <span class="d">${d ? `${mdShort(d)}<small>${untilLabel(d)}</small>` : "－"}</span></div>`;
+        <span class="d">${d ? `${mdShort(d)}${yearLastTag(key, d)}<small>${untilLabel(d)}</small>` : "－"}</span></div>`;
     }).join("");
 
     const [oName, oTel] = OFFICES[S.area.ward] || [];
@@ -1343,7 +1355,7 @@
       // 大型ごみは予約の締め切りがあるので「出せる日」ではなく地区の収集日として示す
       const label = c.kind === "o" ? L().largeDay : L().next;
       next = d
-        ? `<div class="next"><span class="t">${label}</span><span class="v">${md(d)}</span><span class="in">${untilLabel(d)}</span></div>`
+        ? `<div class="next"><span class="t">${label}</span><span class="v">${md(d)}</span><span class="in">${untilLabel(d)}</span>${yearLastTag(c.kind, d)}</div>`
         : `<div class="next"><span class="t">${label}</span><span class="v">${L().outOfRange}</span></div>`;
     }
     return `<div class="result">
