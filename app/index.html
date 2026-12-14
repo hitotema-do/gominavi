@@ -63,7 +63,7 @@
     --warn-bg: #FFF4D6;
     --warn-ink: #6B4E00;
     /* ごみの種類ごとの色（必ず文字と一緒に使う） */
-    --k: #C4421A; --r: #1F6FB2; --p: #6B4FA8; --f: #4F5D6B; --s: #2C7A3F; --o: #8A5A1E; --x: #A33A3A;
+    --k: #B83D18; --r: #1F6FB2; --p: #6B4FA8; --f: #4F5D6B; --s: #2C7A3F; --o: #8A5A1E; --x: #A33A3A;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -163,7 +163,9 @@
   .search-label { display: block; font-weight: 700; margin: 4px 2px 8px; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor: pointer; min-height: 44px; }
+  /* 画面には出さず、読み上げソフトだけが読む文字 */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   .chips-head { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 2px -4px; font-size: 13px; color: var(--sub); }
   .chips-head button { border: 0; background: none; color: var(--sub); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 0; }
 
@@ -236,7 +238,7 @@
   .place .row { display: flex; align-items: center; gap: 8px; }
   .place .row span { flex: 1; }
   .place .go { border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 14px; padding: 4px 0; cursor: pointer; white-space: nowrap; }
-  .place .close { border: 0; background: none; color: var(--sub); font-size: 18px; line-height: 1; padding: 4px; cursor: pointer; }
+  .place .close { border: 0; background: none; color: var(--sub); font-size: 18px; line-height: 1; padding: 4px; cursor: pointer; min-width: 44px; min-height: 44px; margin: -10px -10px -10px 0; } /* 見た目はそのまま、指で押せる範囲を 44px に */
   .how { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--soft); color: var(--ink); font-size: 14px; }
   /* もっと便利に（ホーム画面に置く・友達に知らせる） */
   .more-use .item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -249,7 +251,7 @@
   .more-use .btns { display: flex; flex-wrap: wrap; gap: 8px; }
   .more-use .btns a, .more-use .btns button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
   .more-use .btns .x { background: #000; border-color: #000; color: #fff; }
-  .more-use .btns .line { background: #06C755; border-color: #06C755; color: #fff; }
+  .more-use .btns .line { background: #05803A; border-color: #05803A; color: #fff; } /* LINE の緑を濃くして白い字を読みやすく（濃さの比 5.0） */
   .more-use .btns .copy { background: var(--soft); border-color: var(--soft); }
   @media (prefers-color-scheme: dark) { .more-use .btns .x { background: #fff; border-color: #fff; color: #000; } }
   /* お知らせの帯（年末年始・町ごとの祝日のお休み）。日付は収集日のデータから自動で決める */
@@ -401,6 +403,7 @@
         <button class="link-btn" id="share" data-i="share">リンクを送る</button>
       </section>
     </div>
+    <p class="sr-only" id="resultStatus" role="status" aria-live="polite"></p>
     <div class="results" id="results"></div>
   </main>
 
@@ -802,6 +805,7 @@
       largeDay: "この地区の大型ごみの日", next: "次の収集日", outOfRange: "データの範囲外です",
       batteryTip: "電池は、端子部分をテープで覆ってから出してください（ショートによる発火を防ぐため）。",
       notFound: (q) => `「${esc(q)}」は見つかりませんでした。`,
+      found: (n) => `${n} 件見つかりました。`,
       near: "近い品目：", tryOther: "別の言い方や、素材（プラスチック、金属など）でもお試しください。",
       more: (n) => `ほか ${n} 件あります。もう少し詳しく入力してください。`,
       calTitle: (y, m) => `${y}年${m + 1}月`,
@@ -842,6 +846,7 @@
       largeDay: "Large-sized waste day in this area", next: "Next collection", outOfRange: "Out of data range",
       batteryTip: "Cover the battery terminals with tape before putting them out (to prevent fire from short circuits).",
       notFound: (q) => `No results for "${esc(q)}".`,
+      found: (n) => `${n} result${n === 1 ? "" : "s"} found.`,
       near: "Similar items:", tryOther: "Try another word, or a material (e.g. plastic, metal).",
       more: (n) => `${n} more results. Try a more specific word.`,
       calTitle: (y, m) => `${EN.monthsLong[m]} ${y}`,
@@ -1205,9 +1210,9 @@
       const ks = kindsOn(d);
       const cls = ["wd", i === 0 && "today", d.getDay() === 0 && "sun", d.getDay() === 6 && "sat"].filter(Boolean).join(" ");
       const label = ks.map(kindName).join(isEn() ? ", " : "・") || L().noCollection;
-      w += `<div class="${cls}" aria-label="${md(d)} ${esc(label)}"><div class="w">${weekday(d.getDay())}</div>
-        <div class="d">${d.getDate()}</div>
-        <div class="t">${ks.map((k) => `<div style="color:${KINDS[k].color}">${kindShort(k)}</div>`).join("") || "<span style='color:var(--sub)'>－</span>"}</div></div>`;
+      w += `<div class="${cls}"><span class="sr-only">${md(d)} ${esc(label)}</span><div class="w" aria-hidden="true">${weekday(d.getDay())}</div>
+        <div class="d" aria-hidden="true">${d.getDate()}</div>
+        <div class="t" aria-hidden="true">${ks.map((k) => `<div style="color:${KINDS[k].color}">${kindShort(k)}</div>`).join("") || "<span style='color:var(--sub)'>－</span>"}</div></div>`;
     }
     $("week").innerHTML = w;
 
@@ -1372,17 +1377,20 @@
   }
 
   const LIMIT = 30;
-  let saveTimer = null;
+  let saveTimer = null, statusTimer = null;
   function render() {
     const q = $("q").value;
     $("searchBox").classList.toggle("filled", q.length > 0);
     $("home").hidden = !!q.trim();
     clearTimeout(saveTimer);
-    if (!q.trim()) { $("results").innerHTML = ""; renderChips(); return; }
+    if (!q.trim()) { $("results").innerHTML = ""; $("resultStatus").textContent = ""; renderChips(); return; }
 
     const hits = search(q);
     // 結果が出たまま少し手が止まったら、履歴に残す
     if (hits.length) saveTimer = setTimeout(() => recent.add(q), 2000);
+    // 読み上げソフトに件数を知らせる（打つたびに読まないよう、手が止まってから）
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { $("resultStatus").textContent = hits.length ? L().found(hits.length) : L().notFound(q).replace(/&[a-z#0-9]+;/g, ""); }, 700);
     if (!hits.length) {
       const near = suggest(q).slice(0, 8);
       $("results").innerHTML = `<div class="empty">${L().notFound(q)}<br>
@@ -1417,8 +1425,8 @@
       const ks = kindsOn(date);
       const cls = ["c", date < today && "past", +date === +today && "today", date.getDay() === 0 && "sun", date.getDay() === 6 && "sat"].filter(Boolean).join(" ");
       const label = ks.map(kindName).join(isEn() ? ", " : "・") || L().noCollection;
-      html += `<div class="${cls}" aria-label="${L().calDay(m, d)} ${esc(label)}"><div class="n">${d}</div>
-        <div class="t">${ks.map((k) => `<div style="color:${KINDS[k].color}">${kindShort(k)}</div>`).join("")}</div></div>`;
+      html += `<div class="${cls}"><span class="sr-only">${L().calDay(m, d)} ${esc(label)}</span><div class="n" aria-hidden="true">${d}</div>
+        <div class="t" aria-hidden="true">${ks.map((k) => `<div style="color:${KINDS[k].color}">${kindShort(k)}</div>`).join("")}</div></div>`;
     }
     $("cal").innerHTML = html;
     // データのある範囲（年度）だけ移動できる
