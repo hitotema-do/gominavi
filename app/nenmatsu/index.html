@@ -21,11 +21,25 @@
 .small { font-size: 13px; color: var(--sub); }
 .crumb { font-size: 13px; color: var(--sub); } .crumb a { color: var(--sub); }
 .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 0 0 16px; } .box p { margin: 0 0 6px; }
-.big { font-size: 18px; }
-.sched th, .sched td { vertical-align: top; }
-.sched th { width: auto; white-space: nowrap; }
-.off { color: #B3261E; font-weight: 700; }
-.on { font-weight: 700; }
+.title { font-size: 19px; margin-bottom: 20px; }
+.hero { margin: 0 0 8px; }
+.hero .lab { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.4; }
+.hero .num { font-size: 56px; font-weight: 700; line-height: 1.1; color: var(--accent); }
+.hero .num small { font-size: 22px; color: var(--ink); }
+.rest { display: flex; align-items: center; gap: 10px; margin: 14px 0; font-size: 15px; color: var(--sub); }
+.rest::before, .rest::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.but { margin: 18px 0 0; font-size: 15px; color: var(--sub); }
+.but strong { color: var(--accent); }
+.tl { list-style: none; position: relative; padding: 0; margin: 8px 0 16px; }
+.tl::before { content: ""; position: absolute; left: 87px; top: 14px; bottom: 14px; border-left: 2px solid var(--line); }
+.tl li { display: grid; grid-template-columns: 70px 1fr; gap: 36px; padding: 10px 0; margin: 0; }
+.tl .d { position: relative; text-align: right; font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--accent); }
+.tl .d small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); }
+.tl .d::after { content: ""; position: absolute; right: -27px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--accent); }
+.tl .t { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.tl .t span { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--sub); }
+.tl .g .d, .tl .g .t { color: var(--sub); }
+.tl .g .d::after { background: var(--bg); box-shadow: 0 0 0 2px var(--line); }
 .links { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; }
 .items li { margin: 0 0 6px; }
 </style>
@@ -65,26 +79,24 @@
 <body>
 <div class="wrap">
   <p class="crumb"><a href="../">広島市ゴミナビ</a> ＞ 年末年始のごみ</p>
-  <h1>広島市の年末年始のごみ収集（2026年〜2027年）</h1>
+  <h1 class="title">広島市の年末年始のごみ収集（2026年〜2027年）</h1>
 
-  <div class="box">
-    <p class="big"><strong>年内の収集は 12月30日（水）まで</strong></p>
-    <p class="big"><strong class="off">12月31日（木）〜1月3日（日）は、家庭ごみの収集がお休み</strong></p>
-    <p class="big"><strong>年始は 1月4日（月）から</strong>、通常どおり収集します</p>
-    <p class="small">資源ごみ・有害ごみ・不燃ごみ・その他プラは、12月29日・30日も収集がありません。年内最後の収集日は、町によって12月28日（月）以前になります。</p>
-  </div>
+  <div class="hero"><div class="lab">年内のごみ出しは</div><div class="num">12/30<small>（水）まで</small></div></div>
+  <p class="rest">12/31〜1/3 はお休み</p>
+  <div class="hero"><div class="lab">年明けは</div><div class="num">1/4<small>（月）から</small></div></div>
+  <p class="but">ただし、<strong>資源ごみ・不燃ごみなど</strong>は、もっと早く終わります。下の順番で確かめてください。</p>
+
+  <h2>1. 締め切りの順番</h2>
+  <ol class="tl">
+    <li><div class="d">12/28<small>月</small></div><div class="t">資源ごみ・有害ごみ・不燃ごみ・その他プラは、ここまで<span>町によっては、もっと前。12/29・30は第5週のため収集なし</span></div></li>
+    <li><div class="d">12/28<small>月</small></div><div class="t">大型ごみの電話受付は、ここまで<span>ネット予約は休みなく受け付け（くわしくは下の「2.」）</span></div></li>
+    <li><div class="d">12/30<small>水</small></div><div class="t">可燃ごみ・リサイクルプラ・ペットボトルは、ここまで<span>29日・30日が収集日の地区</span></div></li>
+    <li class="g"><div class="d">12/31<small>〜1/3</small></div><div class="t">お休み<span>家庭ごみの収集がありません</span></div></li>
+    <li><div class="d">1/4<small>月</small></div><div class="t">すべて、いつもどおり再開<span>資源ごみなどは、日付を変えた地区あり</span></div></li>
+    <li><div class="d">1/11<small>月・祝</small></div><div class="t">成人の日も、すべて収集します</div></li>
+  </ol>
   <p>どれも、収集日の<strong>朝8時30分まで</strong>に出してください。</p>
-
-  <h2>1. 年末年始の収集日（ごみの種類ごと）</h2>
-  <table class="sched">
-    <tr><th></th><td><strong>可燃ごみ・リサイクルプラ・ペットボトル</strong></td><td><strong>資源ごみ・有害ごみ・不燃ごみ・その他プラ</strong></td></tr>
-    <tr><th>12月29日（火）<br>12月30日（水）</th><td><span class="on">収集します</span><br><span class="small">この日が収集日の地区</span></td><td>収集はありません<br><span class="small">（第5週のため）</span></td></tr>
-    <tr><th>12月31日（木）<br>〜1月3日（日）</th><td class="off">収集はありません</td><td class="off">収集はありません</td></tr>
-    <tr><th>1月4日（月）から</th><td colspan="2">通常どおり収集します</td></tr>
-    <tr><th>1月11日（月）<br>成人の日</th><td><span class="on">収集します</span></td><td><span class="on">収集します</span></td></tr>
-  </table>
-  <p><strong>資源ごみ・有害ごみ・不燃ごみ・その他プラは、年末年始のお休みのために、収集日を変えている地区があります。</strong>自分の町の日付は、ゴミナビか町のページで確かめてください。</p>
-  <p><a class="btn" href="../?from=nenmatsu">ゴミナビで町を選んで、次の収集日を見る</a></p>
+  <p><a class="btn" href="../?from=nenmatsu">自分の町の収集日を見る</a></p>
   <p class="small"><a href="../machi/">町名の一覧から探す</a>こともできます。町のページには、その町の祝日・年末年始のお休みと、月ごとの収集日が載っています。</p>
 
   <h2>2. 大型ごみ（家具・ふとんなど）の予約</h2>
