@@ -245,11 +245,15 @@
   .share p { font-size: 14px; color: var(--sub); margin: 0 0 10px; }
   .share .link-btn { font-size: 15px; padding: 10px 14px; }
   /* ホーム画面に置く（種類ごとの次の収集日の下の1行） */
-  .place { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--sub); }
-  .place .row { display: flex; align-items: center; gap: 8px; }
-  .place .row span { flex: 1; }
-  .place .go { border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 14px; padding: 4px 0; cursor: pointer; white-space: nowrap; }
-  .place .close { border: 0; background: none; color: var(--sub); font-size: 18px; line-height: 1; padding: 4px; cursor: pointer; min-width: 44px; min-height: 44px; margin: -10px -10px -10px 0; } /* 見た目はそのまま、指で押せる範囲を 44px に */
+  .install-card { position: relative; border-color: var(--accent); }
+  .install-card .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 8px; }
+  .install-card .ic svg { width: 22px; height: 22px; }
+  .install-card h2 { margin: 0 44px 6px 0; font-size: 17px; color: var(--ink); }
+  .install-card p { margin: 0; font-size: 14px; }
+  .install-card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .install-card .actions button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 44px; }
+  .install-card .actions .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .install-card .close { position: absolute; top: 4px; right: 4px; border: 0; background: none; color: var(--sub); font-size: 20px; line-height: 1; cursor: pointer; min-width: 44px; min-height: 44px; }
   .how { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--soft); color: var(--ink); font-size: 14px; }
   /* もっと便利に（ホーム画面に置く・友達に知らせる） */
   .more-use .item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -375,6 +379,15 @@
       <div class="week" id="week" aria-label="1週間の予定" data-i-aria="week"></div>
       <button class="cal-open" id="openCal" data-i="openCal">1か月のカレンダーを見る</button>
     </section>
+    <!-- 2日目に来た人に、1日だけ出す「ホーム画面に置く」案内（100案の6位） -->
+    <section class="card install-card" id="install" aria-labelledby="installTitle" hidden>
+      <button class="close" id="installClose" aria-label="閉じる" data-i-aria="close">×</button>
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div>
+      <h2 id="installTitle" data-i="installTitle">ホーム画面に置きませんか</h2>
+      <p data-i="placeText">ホーム画面に置くと、次からアイコンを押すだけで、この地域のごみの日が開きます。</p>
+      <div class="actions"><button class="primary" id="installBtn"></button><button id="installLater" data-i="installLater">今はしない</button></div>
+      <p class="how" id="installHow" hidden></p>
+    </section>
 
     <label class="search-label" for="q" data-i="searchLabel">捨て方を調べる</label>
     <div class="search" id="searchBox">
@@ -387,14 +400,6 @@
       <section class="card" style="margin-top:18px" aria-label="種類ごとの次の収集日" data-i-aria="kindsTitle">
         <h2 data-i="kindsTitle">種類ごとの次の収集日</h2>
         <div id="kinds"></div>
-        <div class="place" id="install" hidden>
-          <div class="row">
-            <span data-i="placeText">毎朝ここを見るなら、ホーム画面に置くと1タップで開けます。</span>
-            <button class="go" id="installBtn"></button>
-            <button class="close" id="installClose" aria-label="閉じる" data-i-aria="close">×</button>
-          </div>
-          <p class="how" id="installHow" hidden></p>
-        </div>
       </section>
       <section class="card help" aria-label="困ったときは" data-i-aria="help">
         <h2 data-i="help">困ったときは</h2>
@@ -722,7 +727,9 @@
       back: "← Back",
       prevMonth: "Previous month",
       nextMonth: "Next month",
-      placeText: "If you check this every morning, put it on your home screen to open it in one tap.",
+      installTitle: "Add it to your home screen?",
+      placeText: "Put it on your home screen, and next time one tap on the icon opens the collection days for your area.",
+      installLater: "Not now",
       moreUse: "Get more out of Gomi Navi",
       placeTitle: "Put it on your home screen",
       placeSub: "Next time, just tap the icon to open it.",
@@ -849,7 +856,7 @@
       calDay: (m, d) => `${m + 1}月${d}日`,
       shareTitle: (a) => `広島市ゴミナビ（${a}）`, shareText: (t) => `${t}のごみ収集日`,
       copied: "リンクをコピーしました", copyPrompt: "このリンクをコピーしてください",
-      installAdd: "置く ›", installHowBtn: "置き方 ›", placeAdd: "ホーム画面に置く", placeHowBtn: "置き方を見る",
+      installAdd: "ホーム画面に置く", installHowBtn: "置き方を見る", placeAdd: "ホーム画面に置く", placeHowBtn: "置き方を見る",
       installIos: "画面の下（iPadは上）にある共有ボタン（四角に上向き矢印のマーク）を押し、「ホーム画面に追加」を選んでください。",
       installInApp: "LINEやXのアプリの中からは追加できません。メニューから「ブラウザで開く」を選び、SafariやChromeで開いてから追加してください。",
       installOther: "ブラウザのメニュー（︙）から「ホーム画面に追加」または「アプリをインストール」を選んでください。",
@@ -890,7 +897,7 @@
       calDay: (m, d) => `${EN.months[m]} ${d}`,
       shareTitle: (a) => `Hiroshima Gomi Navi (${a})`, shareText: (t) => `Garbage collection days in ${t}`,
       copied: "Link copied", copyPrompt: "Copy this link",
-      installAdd: "Add ›", installHowBtn: "How ›", placeAdd: "Add to home screen", placeHowBtn: "See how",
+      installAdd: "Add to home screen", installHowBtn: "See how", placeAdd: "Add to home screen", placeHowBtn: "See how",
       installIos: "Tap the Share button (a square with an up arrow) at the bottom of the screen (top on iPad), then choose \"Add to Home Screen\".",
       installInApp: "You can't add it from inside the LINE or X app. Choose \"Open in browser\" from the menu, then add it from Safari or Chrome.",
       installOther: "From the browser menu (⋮), choose \"Add to Home screen\" or \"Install app\".",
@@ -1512,7 +1519,9 @@
   });
 
   // ---- ホーム画面に追加の案内 ----
-  // 2回目に開いたときから表示。×で閉じるか追加したら二度と出さない。ホーム画面から開いたときは出さない
+  // 使った日を数え（同じ日に何度開いても1日）、2日目に使ったその日だけ、上の大きな案内を出す。
+  // 翌日からは出さない（「ゴミナビをもっと便利に」の欄にはいつでもある）。×・「今はしない」・追加したら、その日のうちも消す。
+  // ホーム画面から開いたときは出さない。v＝使った日数、d＝最後に使った日、shown＝案内を出した日、off＝もう出さない
   const INSTALL_KEY = "gominavi.install";
   const install = {
     get() { try { return JSON.parse(localStorage.getItem(INSTALL_KEY)) || { n: 0 }; } catch { return { n: 0 }; } },
@@ -1526,11 +1535,22 @@
 
   function renderInstall() {
     const st = install.get();
-    $("install").hidden = !S || S.temporary || standalone() || st.off || st.n < 2;
+    const show = !!S && !S.temporary && !standalone() && !st.off && (st.v || 0) >= 2 && (!st.shown || st.shown === jstDay());
+    if (show && !st.shown) install.set({ ...st, shown: jstDay() });
+    $("install").hidden = !show;
     $("placeItem").hidden = standalone();
     $("installBtn").textContent = installPrompt ? L().installAdd : L().installHowBtn;
     $("placeBtn").textContent = installPrompt ? L().placeAdd : L().placeHowBtn;
     for (const id of ["installHow", "placeHow"]) if (!$(id).hidden) $(id).textContent = installHowText();
+  }
+  const jstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 日本時間の日付
+  // 開くたびに呼ぶ。日が変わっていたら、使った日数を1つ増やす
+  function countVisitDay() {
+    const st = install.get(), today = jstDay();
+    if (st.d === today) return;
+    // 前のしくみ（開いた回数 n）で数えていた人は、1日使ったことにする
+    const v = st.v != null ? st.v : (st.n > 0 ? 1 : 0);
+    install.set({ ...st, v: v + 1, d: today });
   }
   const installHowText = () => inApp ? L().installInApp : isIos ? L().installIos : L().installOther;
   const closeInstall = () => { install.set({ ...install.get(), off: true }); $("install").hidden = true; };
@@ -1553,6 +1573,7 @@
   $("installBtn").addEventListener("click", onInstall("installHow"));
   $("placeBtn").addEventListener("click", onInstall("placeHow"));
   $("installClose").addEventListener("click", closeInstall);
+  $("installLater").addEventListener("click", closeInstall);
 
   // ---- 友達に知らせる（地域ではなくアプリのトップを紹介する） ----
   const SITE_URL = document.querySelector('link[rel="canonical"]').href;
@@ -1620,7 +1641,7 @@
         history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "") + location.hash);
       }
     }
-    install.set({ ...install.get(), n: install.get().n + 1 });
+    countVisitDay();
     const saved = store.get();
     const key = new URLSearchParams(location.search).get("area");
     if (key && !(saved && saved.id && areaKey(saved) === key)) {
