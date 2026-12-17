@@ -17,6 +17,8 @@ from urllib.parse import quote
 from build_item_pages import COUNTER, e, page
 from urllib.parse import quote as q
 
+from townmatch import find_town
+
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 OUT = APP / "machi"
@@ -33,6 +35,8 @@ KINDS = {
     "f": ("不燃ごみ", "不燃", "#4F5D6B"),
     "o": ("大型ごみ（要予約）", "大型", "#8A5A1E"),
 }
+HOIKUEN = "https://hitotema-do.github.io/hoikuen-map/"
+HOIKUEN_DATA = ROOT / "data" / "hoikuen_facilities.json"  # import_hoikuen.py が保育園マップから写す
 WEEKLY_MIN = 40  # 1年で40回以上ある曜日を「毎週」とみなす
 
 # 数え係：ページ名はファイル名ではなく「町「〇〇」」で送る（ダッシュボードで読めるように）
@@ -138,7 +142,7 @@ def md(x):
     return f"{x.month}/{x.day}（{WEEK[x.weekday()]}）"
 
 
-def build_town(ward, town, data, start, same, fy, year):
+def build_town(ward, town, data, start, same, fy, year, nurseries):
     sched = data["groups"][str(town["g"])]
     info = analyze(start, sched)
     n, wn = town["n"], ward["name"]
@@ -207,6 +211,16 @@ def build_town(ward, town, data, start, same, fy, year):
                 parts.append(f'  <p><strong style="color:{KINDS[k][2]}">{e(KINDS[k][0])}</strong>がいつもと違う曜日にある日：{"、".join(md(z) for z in v["other"])}</p>')
         parts.append('  <p>12月31日〜1月3日は、すべてのごみの収集がお休みです。<a href="../nenmatsu/">年末年始のごみのまとめ</a></p>')
 
+    # 保育園マップへ（100案の11位）。この町に住所がある園と、区の空き状況のページ
+    parts.append("  <h2>保育園を探している方へ</h2>")
+    here = nurseries.get((wn, town["id"]), [])
+    if here:
+        parts.append(f"  <p>{e(n)}にある保育園・認定こども園など（{len(here)}）：</p>")
+        parts.append('  <ul class="links">' + "".join(
+            f'<li><a href="{HOIKUEN}en/{x["id"]:04d}.html?from=gominavi">{e(x["name"])}</a></li>' for x in here) + "</ul>")
+    parts.append(f'  <p><a href="{HOIKUEN}ku/{ward["code"]}.html?from=gominavi">{e(wn)}の保育園の空き状況を見る（保育園マップ）</a></p>')
+    parts.append('  <p class="small">保育園マップは、広島市が毎月公開している空き状況を、ひとてま堂が地図にまとめたものです（非公式・無料）。</p>')
+
     if same:
         parts.append(f"  <h2>{e(wn)}で同じ収集日の町</h2>")
         parts.append('  <ul class="links">' + "".join(
@@ -229,6 +243,18 @@ def main():
     for old in OUT.glob("*.html"):
         old.unlink()
 
+    # 町ごとの保育園（住所から町を決める。決めきれない園は、区のページへの案内だけになる）
+    nurseries = {}
+    if HOIKUEN_DATA.exists():
+        towns_of = {w["name"]: w["towns"] for w in wards}
+        for x in json.loads(HOIKUEN_DATA.read_text(encoding="utf-8"))["facilities"]:
+            seen = set()
+            for a in x["addresses"]:
+                t = find_town(a, x["ward"], towns_of.get(x["ward"], []))
+                if t and t["id"] not in seen:
+                    seen.add(t["id"])
+                    nurseries.setdefault((x["ward"], t["id"]), []).append(x)
+
     urls, count, fy = [], 0, ""
     for w in wards:
         data = json.loads((APP / "data" / f"{w['code']}.json").read_text(encoding="utf-8"))
@@ -237,7 +263,7 @@ def main():
         towns = sorted(w["towns"], key=lambda t: t["y"])
         for t in towns:
             same = [x for x in towns if x["g"] == t["g"] and x["id"] != t["id"]]
-            urls.append(build_town(w, t, data, start, same, fy, W["year"]))
+            urls.append(build_town(w, t, data, start, same, fy, W["year"], nurseries))
             count += 1
 
     # 一覧ページ
