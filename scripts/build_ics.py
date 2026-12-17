@@ -6,6 +6,7 @@ app/ics/<年度>/<区コード>-<グループ番号>.ics を作る。推測で�
 - 年度ごとに別のフォルダにする。来年度はグループ番号の割り当てが変わることがあるため、
   去年のファイルを書き換えない（去年のファイルを登録した人に、別の町の日が出ないように）
 - 1日1件の終日の予定にする（その日に大型ごみもあれば、名前を「・」でつなぐ）
+- 年度の終わりの2週間前と最終日に、「4月からの分を登録し直して」のお知らせの予定を入れる（収集日ではない）
 - build_data.py のあとに実行する
 
     python scripts/build_ics.py
@@ -76,6 +77,18 @@ def build(ward, gid, sched, start, end, year, stamp, towns):
                   f"DTEND;VALUE=DATE:{nxt:%Y%m%d}",
                   f"SUMMARY:{text('・'.join(NAMES[k] for k in kinds))}",
                   f"DESCRIPTION:{ev_desc}",
+                  "TRANSP:TRANSPARENT",
+                  "END:VEVENT"]
+    # 年度の終わりのお知らせ（このファイルは年度で終わるので、来年度の分を登録し直してもらう）。収集日ではない
+    for day in (end - dt.timedelta(14), end):
+        lines += ["BEGIN:VEVENT",
+                  f"UID:{year}-{ward['code']}-{gid}-notice-{day:%Y%m%d}@hitotema-do.github.io",
+                  f"DTSTAMP:{stamp}",
+                  f"DTSTART;VALUE=DATE:{day:%Y%m%d}",
+                  f"DTEND;VALUE=DATE:{day + dt.timedelta(1):%Y%m%d}",
+                  f"SUMMARY:{text('【お知らせ】4月からのごみの日はゴミナビで登録し直してください')}",
+                  f"DESCRIPTION:{text(f'このカレンダーは{end.month}月{end.day}日までの分です。新しい年度の分は、ゴミナビの町のページから登録できます：' + SITE + 'machi/?from=ics')}",
+                  "TRANSP:TRANSPARENT",
                   "END:VEVENT"]
     lines.append("END:VCALENDAR")
     return "\r\n".join(fold(l) for l in lines) + "\r\n"

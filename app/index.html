@@ -264,7 +264,7 @@
   .more-use strong { display: block; font-size: 15px; }
   .more-use .sub { font-size: 13px; color: var(--sub); margin: 2px 0 8px; }
   .more-use .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  .more-use .btns a, .more-use .btns button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .more-use .btns a, .more-use .btns button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
   .more-use .btns .x { background: #000; border-color: #000; color: #fff; }
   .more-use .btns .line { background: #05803A; border-color: #05803A; color: #fff; } /* LINE の緑を濃くして白い字を読みやすく（濃さの比 5.0） */
   .more-use .btns .copy { background: var(--soft); border-color: var(--soft); }
@@ -530,7 +530,7 @@
       <div class="body">
         <strong data-i="calAddTitle">カレンダーに入れる</strong>
         <p class="sub" id="calAddSub"></p>
-        <div class="btns"><a id="calAddIos" data-i="calAddIos">iPhone</a><a id="calAddGoogle" target="_blank" rel="noopener" data-i="calAddGoogle">Google（Android）</a></div>
+        <div class="btns"><a id="calAddIos" data-i="calAddIos">iPhone</a><a id="calAddGoogle" target="_blank" rel="noopener" data-i="calAddGoogle">Google カレンダー</a></div>
       </div>
     </div>
     <div class="item">
@@ -743,7 +743,7 @@
       placeTitle: "Put it on your home screen",
       calAddTitle: "Add to your calendar",
       calAddIos: "iPhone",
-      calAddGoogle: "Google (Android)",
+      calAddGoogle: "Google Calendar",
       placeSub: "Next time, just tap the icon to open it.",
       close: "Close",
       tellTitle: "Tell your friends",
@@ -868,7 +868,7 @@
       calDay: (m, d) => `${m + 1}月${d}日`,
       shareTitle: (a) => `広島市ゴミナビ（${a}）`, shareText: (t) => `${t}のごみ収集日`,
       copied: "リンクをコピーしました", copyPrompt: "このリンクをコピーしてください",
-      calAddSub: (town, end) => `${town}のごみの日を、いつものカレンダーに予定として入れます（${end}までの分）。`,
+      calAddSub: (town, end) => `${town}のごみの日を、いつものカレンダーに予定として入れます（${end}までの分）。Google カレンダーは、スマホで追加の画面が出ないときはパソコンで押してください。`,
       installAdd: "ホーム画面に置く", installHowBtn: "置き方を見る", placeAdd: "ホーム画面に置く", placeHowBtn: "置き方を見る",
       installIos: "画面の下（iPadは上）にある共有ボタン（四角に上向き矢印のマーク）を押し、「ホーム画面に追加」を選んでください。",
       installInApp: "LINEやXのアプリの中からは追加できません。メニューから「ブラウザで開く」を選び、SafariやChromeで開いてから追加してください。",
@@ -910,7 +910,7 @@
       calDay: (m, d) => `${EN.months[m]} ${d}`,
       shareTitle: (a) => `Hiroshima Gomi Navi (${a})`, shareText: (t) => `Garbage collection days in ${t}`,
       copied: "Link copied", copyPrompt: "Copy this link",
-      calAddSub: (town, end) => `Adds the collection days for ${town} to the calendar you use (through ${end}).`,
+      calAddSub: (town, end) => `Adds the collection days for ${town} to the calendar you use (through ${end}; event names are in Japanese). If Google Calendar doesn't offer to add it on your phone, try on a computer.`,
       installAdd: "Add to home screen", installHowBtn: "See how", placeAdd: "Add to home screen", placeHowBtn: "See how",
       installIos: "Tap the Share button (a square with an up arrow) at the bottom of the screen (top on iPad), then choose \"Add to Home Screen\".",
       installInApp: "You can't add it from inside the LINE or X app. Choose \"Open in browser\" from the menu, then add it from Safari or Chrome.",
@@ -1535,7 +1535,7 @@
   });
 
   // ---- ホーム画面に追加の案内 ----
-  // 使った日を数え（同じ日に何度開いても1日）、2日目に使ったその日だけ、上の大きな案内を出す。
+  // 使った日を数え（同じ日に何度開いても1日）、2日目以降で案内を出せる最初の日（ふつうは2日目）だけ、上の大きな案内を出す。
   // 翌日からは出さない（「ゴミナビをもっと便利に」の欄にはいつでもある）。×・「今はしない」・追加したら、その日のうちも消す。
   // ホーム画面から開いたときは出さない。v＝使った日数、d＝最後に使った日、shown＝案内を出した日、off＝もう出さない
   const INSTALL_KEY = "gominavi.install";

@@ -175,8 +175,9 @@ def build_town(ward, town, data, start, same, fy, year, nurseries):
     parts.append(f"  <p>{e(n)}のごみの日（{fy}）を、いつも使っているカレンダーに予定として入れられます。</p>")
     parts.append('  <div class="cal-add">'
                  f'<a class="btn sub" href="{cl["webcal"]}">iPhone のカレンダーに入れる</a>'
-                 f'<a class="btn sub" href="{e(cl["google"])}" target="_blank" rel="noopener">Google カレンダーに入れる（Android）</a></div>')
+                 f'<a class="btn sub" href="{e(cl["google"])}" target="_blank" rel="noopener">Google カレンダーに入れる</a></div>')
     parts.append(f'  <p class="small">{end.year}年{end.month}月{end.day}日までの分です。新しい年度の分は、市の発表のあとにこのページに載せます。'
+                 f'Google カレンダーは、スマホで追加の画面が出ないときは、パソコンでこのページを開いて押してください。'
                  f'{e(wn)}で同じ収集日の町と共通です。いらなくなったら、カレンダーの設定からこのカレンダーを消せます。'
                  f'<a href="{cl["file"]}">ファイル（.ics）</a></p>')
 

@@ -26,15 +26,17 @@ def _norm(address, ward):
         return None
     a = a[len(ward):]
     a = re.sub(r"([0-9０-９]+)丁目", lambda m: _kan(m.group(1).translate(str.maketrans("０１２３４５６７８９", "0123456789"))) + "丁目", a)
-    return a.replace("大字", "")
+    return a
 
 
 def find_town(address, ward, towns):
     """address（例「広島市中区舟入幸町23-11」）、ward（「中区」）、towns（[{"id","n"}...]）→ 町 or None"""
-    rest = _norm(address, ward)
-    if not rest:
+    a = _norm(address, ward)
+    if not a:
         return None
-    hits = [t for t in towns
+    # 「安佐町大字飯室」は「安佐町飯室」の町、「白木町大字三田」は「白木町」の町。両方の読み方で探す
+    rests = {a.replace("大字", ""), a.replace("大字", "字")}
+    hits = [t for t in towns for rest in rests
             if "(" not in t["n"] and "（" not in t["n"] and rest.startswith(t["n"])
             and (len(rest) == len(t["n"]) or re.match(r"[0-9０-９字番\-－]", rest[len(t["n"])]))]
     if not hits:
