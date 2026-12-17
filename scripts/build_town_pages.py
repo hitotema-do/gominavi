@@ -87,8 +87,8 @@ STYLE = """<style>
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary h2 { margin: 0; }
 .fold > summary .fold-sub { display: block; font-size: 13px; color: var(--sub); padding-left: 14px; margin-top: 2px; }
-.fold > summary::after { content: "開く ＋"; position: absolute; right: 0; top: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--accent); background: var(--card); white-space: nowrap; }
-.fold[open] > summary::after { content: "閉じる －"; }
+.fold > summary::after { content: "開く ＋"; content: "開く ＋" / ""; position: absolute; right: 0; top: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--accent); background: var(--card); white-space: nowrap; }
+.fold[open] > summary::after { content: "閉じる －"; content: "閉じる －" / ""; }
 .btn.sub { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
 </style>"""
 
@@ -182,11 +182,10 @@ def build_town(ward, town, data, start, same, fy, year, nurseries):
     parts.append('  <details class="fold">')
     parts.append('  <summary><h2>スマホのカレンダーに入れる</h2>'
                  f'<span class="fold-sub">{e(n)}のごみの日を、いつも使っているカレンダーに予定として入れたい方へ</span></summary>')
-    parts.append(f"  <p>{e(n)}のごみの日（{fy}）を、いつも使っているカレンダーに予定として入れられます。</p>")
     parts.append('  <div class="cal-add">'
                  f'<a class="btn sub" href="{cl["webcal"]}">iPhone のカレンダーに入れる</a>'
                  f'<a class="btn sub" href="{e(cl["google"])}" target="_blank" rel="noopener">Google カレンダーに入れる</a></div>')
-    parts.append(f'  <p class="small">{end.year}年{end.month}月{end.day}日までの分です。新しい年度の分は、市の発表のあとにこのページに載せます。'
+    parts.append(f'  <p class="small">{fy}の分で、{end.year}年{end.month}月{end.day}日までです。新しい年度の分は、市の発表のあとにこのページに載せます。'
                  f'Google カレンダーは、スマホで追加の画面が出ないときは、パソコンでこのページを開いて押してください。'
                  f'{e(wn)}で同じ収集日の町と共通です。いらなくなったら、カレンダーの設定からこのカレンダーを消せます。'
                  f'<a href="{cl["file"]}">ファイル（.ics）</a></p>')

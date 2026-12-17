@@ -239,10 +239,10 @@
   /* 折りたたみ（困ったときは・カレンダーに入れる）。ふだんは見出しだけ、押すと開く */
   .fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 44px; }
   .fold > summary::-webkit-details-marker { display: none; }
-  .fold > summary::after { content: "＋"; flex: none; margin-left: auto; color: var(--accent); font-size: 18px; }
-  .fold[open] > summary::after { content: "－"; }
+  .fold > summary::after { content: "＋"; content: "＋" / ""; flex: none; margin-left: auto; color: var(--accent); font-size: 18px; }
+  .fold[open] > summary::after { content: "－"; content: "－" / ""; }
   .fold-head { display: grid; gap: 2px; min-width: 0; }
-  .help .fold-title { font-size: 17px; font-weight: 700; }
+  .help .fold-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
   .help .fold-sub { font-size: 13px; color: var(--sub); }
   .help[open] .fold-body { margin-top: 12px; }
   .more-use .fold > summary .sub { margin: 0; }
@@ -414,7 +414,7 @@
       </section>
       <!-- 困ったときは（ふだんは見出しだけ。押すと開く） -->
       <details class="card help fold">
-        <summary><span class="fold-head"><span class="fold-title" data-i="help">困ったときは</span><span class="fold-sub" data-i="helpSub">出す場所、区の環境事業所の連絡先など</span></span></summary>
+        <summary><span class="fold-head"><h2 class="fold-title" data-i="help">困ったときは</h2><span class="fold-sub" data-i="helpSub">収集されていないとき・出す場所・区の環境事業所の電話など</span></span></summary>
         <div class="fold-body">
         <div id="office"></div>
         <ul class="tips" data-i="tips">
@@ -738,7 +738,7 @@
       clear: "Clear",
       kindsTitle: "Next collection day by type",
       help: "Need help?",
-      helpSub: "Where to put garbage, your ward's environmental office, etc.",
+      helpSub: "If garbage wasn't collected, where to put it out, your ward office's phone, etc.",
       calAddShort: "For adding collection days to your phone's calendar",
       tips: `<li><strong>Where to put it out</strong>: Houses use the nearby collection point (ask your neighbors). Apartments use the building's garbage area (ask your landlord or management company).</li>
           <li><strong>Large amounts of garbage</strong> (e.g. when moving) are not collected. Take it to a city facility yourself or hire a city-licensed company.</li>
@@ -884,7 +884,7 @@
       calDay: (m, d) => `${m + 1}月${d}日`,
       shareTitle: (a) => `広島市ゴミナビ（${a}）`, shareText: (t) => `${t}のごみ収集日`,
       copied: "リンクをコピーしました", copyPrompt: "このリンクをコピーしてください",
-      calAddSub: (town, end) => `${town}のごみの日を、いつものカレンダーに予定として入れます（${end}までの分）。Google カレンダーは、スマホで追加の画面が出ないときはパソコンで押してください。`,
+      calAddSub: (town, end) => `${town}の分です（${end}まで）。Google カレンダーは、スマホで追加の画面が出ないときはパソコンで押してください。`,
       installAdd: "ホーム画面に置く", installHowBtn: "置き方を見る", placeAdd: "ホーム画面に置く", placeHowBtn: "置き方を見る",
       installIos: "画面の下（iPadは上）にある共有ボタン（四角に上向き矢印のマーク）を押し、「ホーム画面に追加」を選んでください。",
       installInApp: "LINEやXのアプリの中からは追加できません。メニューから「ブラウザで開く」を選び、SafariやChromeで開いてから追加してください。",
@@ -926,7 +926,7 @@
       calDay: (m, d) => `${EN.months[m]} ${d}`,
       shareTitle: (a) => `Hiroshima Gomi Navi (${a})`, shareText: (t) => `Garbage collection days in ${t}`,
       copied: "Link copied", copyPrompt: "Copy this link",
-      calAddSub: (town, end) => `Adds the collection days for ${town} to the calendar you use (through ${end}; event names are in Japanese). If Google Calendar doesn't offer to add it on your phone, try on a computer.`,
+      calAddSub: (town, end) => `For ${town} (through ${end}; event names are in Japanese). If Google Calendar doesn't offer to add it on your phone, try on a computer.`,
       installAdd: "Add to home screen", installHowBtn: "See how", placeAdd: "Add to home screen", placeHowBtn: "See how",
       installIos: "Tap the Share button (a square with an up arrow) at the bottom of the screen (top on iPad), then choose \"Add to Home Screen\".",
       installInApp: "You can't add it from inside the LINE or X app. Choose \"Open in browser\" from the menu, then add it from Safari or Chrome.",

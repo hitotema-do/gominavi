@@ -33,8 +33,8 @@
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary h2 { margin: 0; }
 .fold > summary .fold-sub { display: block; font-size: 13px; color: var(--sub); padding-left: 14px; margin-top: 2px; }
-.fold > summary::after { content: "開く ＋"; position: absolute; right: 0; top: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--accent); background: var(--card); white-space: nowrap; }
-.fold[open] > summary::after { content: "閉じる －"; }
+.fold > summary::after { content: "開く ＋"; content: "開く ＋" / ""; position: absolute; right: 0; top: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--accent); background: var(--card); white-space: nowrap; }
+.fold[open] > summary::after { content: "閉じる －"; content: "閉じる －" / ""; }
 .btn.sub { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
 </style>
 <style>
