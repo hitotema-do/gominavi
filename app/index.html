@@ -524,6 +524,15 @@
         <p class="how" id="placeHow" hidden></p>
       </div>
     </div>
+    <!-- ごみの日をスマホのカレンダーに入れる（100案の7位。ファイルは scripts/build_ics.py が作る） -->
+    <div class="item" id="calAddItem" hidden>
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 14v4M10 16h4"/></svg></div>
+      <div class="body">
+        <strong data-i="calAddTitle">カレンダーに入れる</strong>
+        <p class="sub" id="calAddSub"></p>
+        <div class="btns"><a id="calAddIos" data-i="calAddIos">iPhone</a><a id="calAddGoogle" target="_blank" rel="noopener" data-i="calAddGoogle">Google（Android）</a></div>
+      </div>
+    </div>
     <div class="item">
       <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></div>
       <div class="body">
@@ -732,6 +741,9 @@
       installLater: "Not now",
       moreUse: "Get more out of Gomi Navi",
       placeTitle: "Put it on your home screen",
+      calAddTitle: "Add to your calendar",
+      calAddIos: "iPhone",
+      calAddGoogle: "Google (Android)",
       placeSub: "Next time, just tap the icon to open it.",
       close: "Close",
       tellTitle: "Tell your friends",
@@ -856,6 +868,7 @@
       calDay: (m, d) => `${m + 1}月${d}日`,
       shareTitle: (a) => `広島市ゴミナビ（${a}）`, shareText: (t) => `${t}のごみ収集日`,
       copied: "リンクをコピーしました", copyPrompt: "このリンクをコピーしてください",
+      calAddSub: (town, end) => `${town}のごみの日を、いつものカレンダーに予定として入れます（${end}までの分）。`,
       installAdd: "ホーム画面に置く", installHowBtn: "置き方を見る", placeAdd: "ホーム画面に置く", placeHowBtn: "置き方を見る",
       installIos: "画面の下（iPadは上）にある共有ボタン（四角に上向き矢印のマーク）を押し、「ホーム画面に追加」を選んでください。",
       installInApp: "LINEやXのアプリの中からは追加できません。メニューから「ブラウザで開く」を選び、SafariやChromeで開いてから追加してください。",
@@ -897,6 +910,7 @@
       calDay: (m, d) => `${EN.months[m]} ${d}`,
       shareTitle: (a) => `Hiroshima Gomi Navi (${a})`, shareText: (t) => `Garbage collection days in ${t}`,
       copied: "Link copied", copyPrompt: "Copy this link",
+      calAddSub: (town, end) => `Adds the collection days for ${town} to the calendar you use (through ${end}).`,
       installAdd: "Add to home screen", installHowBtn: "See how", placeAdd: "Add to home screen", placeHowBtn: "See how",
       installIos: "Tap the Share button (a square with an up arrow) at the bottom of the screen (top on iPad), then choose \"Add to Home Screen\".",
       installInApp: "You can't add it from inside the LINE or X app. Choose \"Open in browser\" from the menu, then add it from Safari or Chrome.",
@@ -941,6 +955,7 @@
     $("lang").lang = isEn() ? "ja" : "en";
     setTellLinks();
     renderInstall();
+    renderCalAdd();
   }
 
   const $ = (id) => document.getElementById(id);
@@ -1215,6 +1230,7 @@
     $("q").value = "";
     renderTop();
     renderInstall();
+    renderCalAdd();
     render();
     window.scrollTo(0, 0);
     if (pendingQ) { const q = pendingQ; pendingQ = null; setQuery(q); } // 品目ページから来たとき
@@ -1574,6 +1590,22 @@
   $("placeBtn").addEventListener("click", onInstall("placeHow"));
   $("installClose").addEventListener("click", closeInstall);
   $("installLater").addEventListener("click", closeInstall);
+
+  // ---- カレンダーに入れる（app/ics/<年度>/<区>-<グループ>.ics を登録してもらう） ----
+  async function renderCalAdd() {
+    const item = $("calAddItem");
+    if (!S) { item.hidden = true; return; }
+    let year;
+    try { year = (await loadWards()).year; } catch { item.hidden = true; return; }
+    if (!S) return;
+    const path = `${location.host}${location.pathname.replace(/[^/]*$/, "")}ics/${year}/${S.area.ward}-${S.area.group}.ics`;
+    $("calAddIos").href = "webcal://" + path;
+    $("calAddGoogle").href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent("webcal://" + path);
+    const end = S.end;
+    $("calAddSub").textContent = L().calAddSub(isEn() ? townLabel(S.area) : S.area.town,
+      isEn() ? end.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : `${end.getFullYear()}年${end.getMonth() + 1}月${end.getDate()}日`);
+    item.hidden = false;
+  }
 
   // ---- 友達に知らせる（地域ではなくアプリのトップを紹介する） ----
   const SITE_URL = document.querySelector('link[rel="canonical"]').href;

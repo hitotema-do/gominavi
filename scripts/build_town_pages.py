@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from build_item_pages import COUNTER, e, page
+from urllib.parse import quote as q
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
@@ -76,7 +77,17 @@ STYLE = """<style>
 .months th, .months td { padding: 6px 6px 6px 0; }
 .months th { width: 3em; }
 #next th { width: 55%; }
+.cal-add { display: grid; gap: 8px; margin: 8px 0; }
+.btn.sub { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
 </style>"""
+
+
+def cal_links(ward_code, g, year):
+    """カレンダー用ファイル（build_ics.py が作る）の、登録用のリンク。iPhone は webcal、Google は購読の画面"""
+    path = f"hitotema-do.github.io/gominavi/ics/{year}/{ward_code}-{g}.ics"
+    return {"webcal": "webcal://" + path,
+            "google": "https://calendar.google.com/calendar/render?cid=" + q("webcal://" + path, safe=""),
+            "file": "https://" + path}
 
 
 def page_name(n):
@@ -127,7 +138,7 @@ def md(x):
     return f"{x.month}/{x.day}（{WEEK[x.weekday()]}）"
 
 
-def build_town(ward, town, data, start, same, fy):
+def build_town(ward, town, data, start, same, fy, year):
     sched = data["groups"][str(town["g"])]
     info = analyze(start, sched)
     n, wn = town["n"], ward["name"]
@@ -152,6 +163,18 @@ def build_town(ward, town, data, start, same, fy):
     parts.append(f'  <div id="next" data-start="{data["start"]}" data-d="{d_attr}" data-o="{o_attr}"></div>')
     parts.append(f'  <p><a class="btn" href="../?from=town&amp;area={ward["code"]}-{town["id"]}">{e(n)}のカレンダーをゴミナビで見る</a></p>')
     parts.append('  <p class="small">ゴミナビでは、町を選んでおくと、次に出せる日と品目の分け方をすぐに調べられます（無料・登録不要）。</p>')
+
+    # スマホのカレンダーに入れる（100案の7位）
+    end = start + dt.timedelta(len(sched["d"]) - 1)
+    cl = cal_links(ward["code"], town["g"], year)
+    parts.append("  <h2>スマホのカレンダーに入れる</h2>")
+    parts.append(f"  <p>{e(n)}のごみの日（{fy}）を、いつも使っているカレンダーに予定として入れられます。</p>")
+    parts.append('  <div class="cal-add">'
+                 f'<a class="btn sub" href="{cl["webcal"]}">iPhone のカレンダーに入れる</a>'
+                 f'<a class="btn sub" href="{e(cl["google"])}" target="_blank" rel="noopener">Google カレンダーに入れる（Android）</a></div>')
+    parts.append(f'  <p class="small">{end.year}年{end.month}月{end.day}日までの分です。新しい年度の分は、市の発表のあとにこのページに載せます。'
+                 f'{e(wn)}で同じ収集日の町と共通です。いらなくなったら、カレンダーの設定からこのカレンダーを消せます。'
+                 f'<a href="{cl["file"]}">ファイル（.ics）</a></p>')
 
     # 月2回のもの：月ごとの日付
     mk = [k for k, v in info.items() if "monthly" in v]
@@ -214,7 +237,7 @@ def main():
         towns = sorted(w["towns"], key=lambda t: t["y"])
         for t in towns:
             same = [x for x in towns if x["g"] == t["g"] and x["id"] != t["id"]]
-            urls.append(build_town(w, t, data, start, same, fy))
+            urls.append(build_town(w, t, data, start, same, fy, W["year"]))
             count += 1
 
     # 一覧ページ
