@@ -219,6 +219,17 @@
   .reserve { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--soft); font-size: 14px; }
   .reserve a.btn { display: inline-block; margin: 2px 0 8px; padding: 9px 14px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
   .reserve p { margin: 2px 0; }
+  .fee { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; }
+  .fee .fh { margin: 0 0 2px; font-weight: 700; color: var(--sub); }
+  .fee .big { margin: 0; font-size: 24px; font-weight: 700; color: var(--o); }
+  .fee table { width: 100%; border-collapse: collapse; }
+  .fee th, .fee td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .fee th { text-align: left; font-weight: 400; padding-right: 8px; }
+  .fee td { text-align: right; font-weight: 700; white-space: nowrap; color: var(--o); }
+  .fee td small { display: block; font-weight: 400; color: var(--sub); }
+  .fee tr:last-child th, .fee tr:last-child td { border-bottom: 0; }
+  .fee .fs { margin: 6px 0 0; color: var(--sub); }
+  .fee a, .result .how a { color: var(--accent); font-weight: 700; }
   .reserve a.tel { color: var(--ink); font-weight: 700; }
   .kind-row .rsv { font-size: 12px; color: var(--accent); font-weight: 700; display: block; }
 
@@ -477,7 +488,7 @@
       <ul>
         <li>予約：大型ごみ受付センター（0570-082530 または 082-544-5300、平日9時〜18時）。インターネットやLINEなら24時間受付です。</li>
         <li>締め切り：電話は収集日の3日前、インターネットは5日前まで（土日祝を除いて数えます）。</li>
-        <li>料金：品目ごとに決まった額の納付券（250円・1000円）をコンビニなどで買い、貼って出します。</li>
+        <li>料金：品目ごとに決まった額（1個250円〜1,250円）の納付券（250円・1000円）をコンビニなどで買い、貼って出します。品目ごとの料金は<a href="oogata/">大型ごみ料金しらべ</a>で調べられます。</li>
       </ul>
     </div></details>
     <details class="q"><summary>ごみを自分で持ち込める場所はある？</summary><div class="a">
@@ -530,6 +541,7 @@
       <a href="machi/" data-i="footTowns">町名からごみの日を探す</a>
       <a href="hikkoshi/" data-i="footMove">引っ越してきた方へ</a>
       <a href="nenmatsu/" data-i="footYearEnd">年末年始のごみ</a>
+      <a href="oogata/" data-i="footOogata">大型ごみ料金しらべ</a>
       <a href="about.html" data-i="footAbout">このアプリについて</a>
       <a href="privacy.html" data-i="footPrivacy">プライバシーポリシー</a>
       <a href="contact.html" data-i="footContact">お問い合わせ</a>
@@ -579,6 +591,30 @@
     <p>締め切り：インターネットは収集日の5日前、電話は3日前まで（土日祝を除いて数えます）</p>
     <p>自分で持ち込む場合は処分無料：安佐南工場 大型ごみ破砕処理施設（安佐南区伴北四丁目3990／082-848-1114）。土日祝・年末年始・8月6日は休み。</p>
   </div>`;
+
+  // 大型ごみの手数料（市HP「大型ごみ収集運搬料金品目別一覧表」。data/oogata_fee.json から items.json に入る）
+  const yen = (n) => n.toLocaleString("ja-JP") + (isEn() ? " yen" : "円");
+  const feeBox = (it) => {
+    const f = it.fee;
+    if (!f) return "";
+    const kaden = it.c === "家電リサイクル";
+    const head = kaden ? (isEn() ? "If the city collects it (per unit)" : "市に収集を頼むときの手数料（1台）")
+      : (isEn() ? "Fee (per item)" : "手数料（1個につき）");
+    const recycle = (r) => r ? `<small>${isEn() ? "+ recycling fee " : "＋リサイクル料金 "}${esc(r)}</small>` : "";
+    let body = "";
+    if (f.r.length === 1 && !f.r[0][0]) body = `<p class="big">${yen(f.r[0][1])}${recycle(f.r[0][2])}</p>`;
+    else if (f.r.length) body = `<table lang="ja">${f.r.map(([l, y, r]) =>
+      `<tr><th>${esc(l)}</th><td>${yen(y)}${recycle(r)}</td></tr>`).join("")}</table>`;
+    const notes = [];
+    if (f.o) notes.push(isEn() ? "This item is not on the city's fee list, so the fee for \"other items\" applies. Please confirm when you make a reservation."
+      : "市の料金表に品目名がないため、表の「その他の品目」の料金です。予約のときに受付センターで確かめてください。");
+    if (f.m && !isEn()) notes.push(esc(f.m));
+    if (kaden) notes.push(isEn() ? "Recycling fees are examples from major makers and may differ." : "リサイクル料金は主なメーカーの例です。メーカーによって違います。");
+    else notes.push(isEn() ? "Pay with fee stickers (250 yen and 1,000 yen) sold at convenience stores, or by cashless payment when you reserve online."
+      : "納付券（250円・1,000円）をコンビニなどで買って貼ります。インターネット予約ならキャッシュレス払いもできます。");
+    notes.push(`<a href="oogata/">${isEn() ? "Fee list for large-sized waste (Japanese)" : "大型ごみ料金しらべ（料金の一覧）"}</a>`);
+    return `<div class="fee"><p class="fh">${head}</p>${body}${notes.map((n) => `<p class="fs">${n}</p>`).join("")}</div>`;
+  };
 
   // 家電リサイクル法の対象機器（市HP「よくある質問と回答」より）
   const kadenBox = () => isEn() ? `<div class="reserve">
@@ -769,6 +805,7 @@
       footTowns: "Collection days by town (Japanese)",
       footMove: "New to Hiroshima? (Japanese)",
       footYearEnd: "Year-end and New Year collection (Japanese)",
+      footOogata: "Large-sized waste fees (Japanese)",
       footAbout: "About this app (Japanese)",
       footPrivacy: "Privacy policy (Japanese)",
       footContact: "Contact (Japanese)",
@@ -1370,6 +1407,7 @@
       ${it.note ? `<p class="note">※ ${esc(tr("notes", it.note).replace(/^[※*]\s*/, ""))}</p>` : ""}
       ${c.tip && !/同じ日/.test(it.h || "") ? `<p class="tip">${esc(isEn() ? EN.tips[it.c] : c.tip)}</p>` : ""}
       ${/電池|バッテリー/.test(it.n) && it.c === "有害ごみ" && !/テープ/.test(it.h || "") ? `<p class="tip">${L().batteryTip}</p>` : ""}
+      ${feeBox(it)}
       ${c.reserve ? reserveBox() : ""}
       ${c.kaden ? kadenBox() : ""}
       ${next}
@@ -1386,11 +1424,16 @@
     if (!q.trim()) { $("results").innerHTML = ""; $("resultStatus").textContent = ""; renderChips(); return; }
 
     const hits = search(q);
+    const sodai = /粗大|そだい|大型ごみ|おおがたごみ/.test(q) ? `<div class="result"><h3>${isEn() ? "Large-sized waste (sodai gomi)" : "大型ごみ（粗大ごみ）"}</h3>
+      <p class="how">${isEn() ? "In Hiroshima City, bulky waste is called \"large-sized waste\" (oogata gomi). It is collected for a fee, by reservation only."
+        : "広島市では「粗大ごみ」を「大型ごみ」と呼びます。有料・予約制です。"}</p>
+      <p class="how"><a href="oogata/">${isEn() ? "Fee list for large-sized waste (Japanese)" : "大型ごみ料金しらべ（品目ごとの料金と出し方）"}</a></p></div>` : "";
     // 結果が出たまま少し手が止まったら、履歴に残す
     if (hits.length) saveTimer = setTimeout(() => recent.add(q), 2000);
     // 読み上げソフトに件数を知らせる（打つたびに読まないよう、手が止まってから）
     clearTimeout(statusTimer);
     statusTimer = setTimeout(() => { $("resultStatus").textContent = hits.length ? L().found(hits.length) : L().notFound(q).replace(/&[a-z#0-9]+;/g, ""); }, 700);
+    if (!hits.length && sodai) { $("results").innerHTML = sodai; return; }
     if (!hits.length) {
       const near = suggest(q).slice(0, 8);
       $("results").innerHTML = `<div class="empty">${L().notFound(q)}<br>
@@ -1399,7 +1442,7 @@
           `<button class="chip" data-q="${esc(it.n)}">${esc(tr("names", it.n))}</button>`).join("")}</div>` : ""}</div>`;
       return;
     }
-    $("results").innerHTML = hits.slice(0, LIMIT).map(itemCard).join("")
+    $("results").innerHTML = sodai + hits.slice(0, LIMIT).map(itemCard).join("")
       + (hits.length > LIMIT ? `<p class="more">${L().more(hits.length - LIMIT)}</p>` : "");
   }
 

@@ -86,7 +86,40 @@ COUNTER = r"""<script>
 })();
 </script>"""
 
-def page(title, desc, url, body):
+def fee_html(it):
+    """大型ごみ・家電の手数料（items.json の fee。市の品目別一覧表より）"""
+    f = it.get("fee")
+    if not f:
+        return ""
+    kaden = it["c"] == "家電リサイクル"
+    head = "市に収集を頼むときの手数料（1台）" if kaden else "手数料（1個につき）"
+    out = [f'<div class="box"><p><strong>{head}</strong></p>']
+    if f["r"]:
+        out.append("<table>" + "".join(
+            f'<tr><th style="width:auto">{e(r[0] or it["n"])}</th><td style="text-align:right;white-space:nowrap"><strong>{r[1]:,}円</strong>'
+            + (f'<br><span class="small">＋リサイクル料金 {e(r[2])}</span>' if len(r) > 2 else "") + "</td></tr>"
+            for r in f["r"]) + "</table>")
+    if f.get("o"):
+        out.append('<p class="small">市の料金表に品目名がないため、表の「その他の品目」の料金です。予約のときに受付センターで確かめてください。</p>')
+    if f.get("m"):
+        out.append(f'<p class="small">{e(f["m"])}</p>')
+    if kaden:
+        out.append('<p class="small">リサイクル料金は主なメーカーの例です。メーカーによって違います。</p>')
+    out.append('<p class="small"><a href="../oogata/">大型ごみ料金しらべ（品目ごとの料金と出し方）</a></p></div>')
+    return "\n".join(out)
+
+
+def fee_text(it):
+    """説明文（description）用の短い料金"""
+    f = it.get("fee")
+    if not f or not f["r"] or f.get("o"):
+        return ""
+    ys = sorted({r[1] for r in f["r"]})
+    s = f"{ys[0]:,}円" if len(ys) == 1 else f"{ys[0]:,}円〜{ys[-1]:,}円"
+    return f"手数料は1個{s}。" if it["c"] == "大型ごみ" else f"市の収集は手数料{s}＋リサイクル料金。"
+
+
+def page(title, desc, url, body, head=""):
     return f"""<!doctype html>
 <html lang="ja">
 <head>
@@ -117,7 +150,7 @@ def page(title, desc, url, body):
 .crumb {{ font-size: 13px; color: var(--sub); }}
 .crumb a {{ color: var(--sub); }}
 </style>
-{COUNTER}
+{head}{COUNTER}
 </head>
 <body>
 <div class="wrap">
@@ -163,7 +196,7 @@ def main():
         url = f"{BASE}gomi/{slugs[n]}.html"
         al = aliases.get(n, [])
         title = f"{n}は何ごみ？捨て方・出し方｜広島市ゴミナビ"
-        desc = f"広島市で{n}を捨てるときは「{c}」です。{it['h']}" + (f"（{'・'.join(al)}も同じ）" if al else "")
+        desc = f"広島市で{n}を捨てるときは「{c}」です。{fee_text(it)}{it['h']}" + (f"（{'・'.join(al)}も同じ）" if al else "")
         parts = [f'  <p class="crumb"><a href="../">広島市ゴミナビ</a> ＞ <a href="./">品目から探す</a></p>',
                  f"  <h1>{e(n)}の捨て方（広島市）</h1>",
                  f'  <div class="ans"><span class="cat" style="background:{color}">{e(c)}</span>',
@@ -172,6 +205,8 @@ def main():
             parts.append(f"  <p>{e(tip)}</p>")
         if re.search(r"電池|バッテリー", n) and c == "有害ごみ" and "テープ" not in it["h"]:
             parts.append(f"  <p>{e(BATTERY_TIP)}</p>")
+        if it.get("fee"):
+            parts.append(fee_html(it))
         if c == "大型ごみ":
             parts.append(RESERVE)
         if c == "家電リサイクル":

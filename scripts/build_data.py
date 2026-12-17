@@ -202,6 +202,50 @@ def build_schedule(no, name, groups):
     return days, sched
 
 
+def add_fees(items):
+    """大型ごみ・家電リサイクルの品目に、手数料（data/oogata_fee.json。市の品目別一覧表を写したもの）を付ける。
+
+    item["fee"] = {"r": [[見出し, 円, リサイクル料金], ...], "o": 1（表に品目名がない）, "m": 添え書き}
+    表に結びつけていない品目には何も付けない（画面では料金を出さない）
+    """
+    fee = json.loads((ROOT / "data" / "oogata_fee.json").read_text(encoding="utf-8"))
+    table = fee["table"]
+    other = [r for r in table if r["g"].startswith("その他の品目")]
+    names = {r["n"] for r in table}
+    missing = []
+    for it in items:
+        if it.get("c") not in ("大型ごみ", "家電リサイクル"):
+            continue
+        m = fee["items"].get(it["n"])
+        if m is None:
+            missing.append(it["n"])
+            continue
+        rows, unlisted = [], False
+        for key in m["t"]:
+            if key == "*":
+                rows += other
+                unlisted = True
+                continue
+            n, _, s = key.partition("|")
+            assert n in names, f"oogata_fee.json: 表にない品目名 {n!r}（{it['n']}）"
+            rows += [r for r in table if r["n"] == n and (not s or r.get("s") == s)]
+        multi = len({r["n"] for r in rows}) > 1
+        out = []
+        for r in rows:
+            label = "　".join(x for x in ((r["n"] if multi or not r.get("s") else ""), r.get("s", "")) if x)
+            out.append([label, r["f"]] + ([r["r"]] if r.get("r") else []))
+        f = {"r": out}
+        if unlisted:
+            f["o"] = 1
+        if m.get("memo"):
+            f["m"] = m["memo"]
+        it["fee"] = f
+    if missing:
+        print(f"大型ごみの手数料が未設定（data/oogata_fee.json の items に追記）: {len(missing)} 件")
+        for n in missing:
+            print(f"  {n}")
+
+
 def build_items_en(items):
     """英訳の対訳表から、今年度の品目で使う分だけを取り出す。訳のないものは画面では日本語で表示される"""
     def table(name):
@@ -230,6 +274,7 @@ def main():
         )
 
     items = build_items()
+    add_fees(items)
     write("items.json", items)
     write("items_en.json", build_items_en(items))
 
