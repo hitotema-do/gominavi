@@ -83,7 +83,7 @@
   try {
     if (localStorage.getItem("hitotema.count.off")) return;
     var APP = "gominavi", KEY = "hitotema.page." + APP;
-    var page = decodeURIComponent(location.pathname.split("/").pop().replace(/\.html$/, "")) || "index";
+    var page = "大型ごみ料金";
     var day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     var s = JSON.parse(localStorage.getItem(KEY) || "null");
     if (!s || s.d !== day) s = { d: day, p: [] };

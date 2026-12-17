@@ -174,10 +174,14 @@ def main():
     head = HEAD.replace("{faq}", json.dumps(faq, ensure_ascii=False, indent=1))
 
     OUT.mkdir(exist_ok=True)
-    (OUT / "index.html").write_text(page(
+    html = page(
         "広島市の粗大ごみ（大型ごみ）料金一覧｜品目別の手数料と出し方｜広島市ゴミナビ",
         "広島市の大型ごみ（粗大ごみ）の手数料を、品目名から調べられます。ソファー500円〜1,250円、自転車500円、たんすは大きさで500円〜1,250円など。予約のしかた、納付券の買い方、出し方もまとめました（非公式）。",
-        URL, "\n".join(body), head), encoding="utf-8")
+        URL, "\n".join(body), head)
+    # 数え係のページ名（「index」だと品目一覧と見分けられないため。町名ページ・年末年始のページと同じやり方）
+    counter_page = 'var page = decodeURIComponent(location.pathname.split("/").pop().replace(/\\.html$/, "")) || "index";'
+    assert counter_page in html
+    (OUT / "index.html").write_text(html.replace(counter_page, 'var page = "大型ごみ料金";', 1), encoding="utf-8")
 
     # サイトマップに足す（品目ページの作り直しでも残る）
     sm = APP / "sitemap.xml"
