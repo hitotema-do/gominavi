@@ -28,6 +28,13 @@
 .months th { width: 3em; }
 #next th { width: 55%; }
 .cal-add { display: grid; gap: 8px; margin: 8px 0; }
+/* 折りたたみ（スマホのカレンダーに入れる）。ふだんは見出しだけ、押すと開く */
+.fold > summary { list-style: none; cursor: pointer; position: relative; padding-right: 84px; margin: 28px 0 8px; min-height: 44px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { margin: 0; }
+.fold > summary .fold-sub { display: block; font-size: 13px; color: var(--sub); padding-left: 14px; margin-top: 2px; }
+.fold > summary::after { content: "開く ＋"; position: absolute; right: 0; top: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--accent); background: var(--card); white-space: nowrap; }
+.fold[open] > summary::after { content: "閉じる －"; }
 .btn.sub { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
 </style>
 <style>

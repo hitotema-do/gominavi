@@ -82,6 +82,13 @@ STYLE = """<style>
 .months th { width: 3em; }
 #next th { width: 55%; }
 .cal-add { display: grid; gap: 8px; margin: 8px 0; }
+/* 折りたたみ（スマホのカレンダーに入れる）。ふだんは見出しだけ、押すと開く */
+.fold > summary { list-style: none; cursor: pointer; position: relative; padding-right: 84px; margin: 28px 0 8px; min-height: 44px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { margin: 0; }
+.fold > summary .fold-sub { display: block; font-size: 13px; color: var(--sub); padding-left: 14px; margin-top: 2px; }
+.fold > summary::after { content: "開く ＋"; position: absolute; right: 0; top: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--accent); background: var(--card); white-space: nowrap; }
+.fold[open] > summary::after { content: "閉じる －"; }
 .btn.sub { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
 </style>"""
 
@@ -171,7 +178,10 @@ def build_town(ward, town, data, start, same, fy, year, nurseries):
     # スマホのカレンダーに入れる（100案の7位）
     end = start + dt.timedelta(len(sched["d"]) - 1)
     cl = cal_links(ward["code"], town["g"], year)
-    parts.append("  <h2>スマホのカレンダーに入れる</h2>")
+    # ふだんは見出しだけ（カレンダーに入れたくない人のじゃまにならないように）。押すと開く
+    parts.append('  <details class="fold">')
+    parts.append('  <summary><h2>スマホのカレンダーに入れる</h2>'
+                 f'<span class="fold-sub">{e(n)}のごみの日を、いつも使っているカレンダーに予定として入れたい方へ</span></summary>')
     parts.append(f"  <p>{e(n)}のごみの日（{fy}）を、いつも使っているカレンダーに予定として入れられます。</p>")
     parts.append('  <div class="cal-add">'
                  f'<a class="btn sub" href="{cl["webcal"]}">iPhone のカレンダーに入れる</a>'
@@ -180,6 +190,7 @@ def build_town(ward, town, data, start, same, fy, year, nurseries):
                  f'Google カレンダーは、スマホで追加の画面が出ないときは、パソコンでこのページを開いて押してください。'
                  f'{e(wn)}で同じ収集日の町と共通です。いらなくなったら、カレンダーの設定からこのカレンダーを消せます。'
                  f'<a href="{cl["file"]}">ファイル（.ics）</a></p>')
+    parts.append("  </details>")
 
     # 月2回のもの：月ごとの日付
     mk = [k for k, v in info.items() if "monthly" in v]

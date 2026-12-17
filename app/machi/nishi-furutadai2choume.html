@@ -28,6 +28,13 @@
 .months th { width: 3em; }
 #next th { width: 55%; }
 .cal-add { display: grid; gap: 8px; margin: 8px 0; }
+/* 折りたたみ（スマホのカレンダーに入れる）。ふだんは見出しだけ、押すと開く */
+.fold > summary { list-style: none; cursor: pointer; position: relative; padding-right: 84px; margin: 28px 0 8px; min-height: 44px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { margin: 0; }
+.fold > summary .fold-sub { display: block; font-size: 13px; color: var(--sub); padding-left: 14px; margin-top: 2px; }
+.fold > summary::after { content: "開く ＋"; position: absolute; right: 0; top: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--accent); background: var(--card); white-space: nowrap; }
+.fold[open] > summary::after { content: "閉じる －"; }
 .btn.sub { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
 </style>
 <style>
@@ -76,10 +83,12 @@
   <div id="next" data-start="2026-04-01" data-d="rks--kfrkp--k-rks--kfrkp--k-rks---f-kp--k-rks--kfrkp--k-rk---kfrks--k-rkp--kfrks--k-rkp--k-rks--kfrkp--k-rks--kfrkp--k-rk---kfrks--k-rkp--kfrks--k-rkp--kfrks--k-rkp--kfrks--k-rkp--k-rks--kfrkp--k-rks--kfrkp--k-rk---kfrks--k-rkp--kfrks----rkp--kfrks--k-rkp--kfrks--k-rkp--k-r----kfrks--kprks--kfrkp--k-rk---kfrks--k-r-p--kfrks--k-rkp--kfrks--k-rkp--kfrks----rkp--k-r" data-o="13,23,41,55,69,83,104,118,132,146,160,177,195,209,223,237,251,265,286,300,314,331,342,356"></div>
   <p><a class="btn" href="../?from=town&amp;area=nishi-furutadai2choume">古田台二丁目のカレンダーをゴミナビで見る</a></p>
   <p class="small">ゴミナビでは、町を選んでおくと、次に出せる日と品目の分け方をすぐに調べられます（無料・登録不要）。</p>
-  <h2>スマホのカレンダーに入れる</h2>
+  <details class="fold">
+  <summary><h2>スマホのカレンダーに入れる</h2><span class="fold-sub">古田台二丁目のごみの日を、いつも使っているカレンダーに予定として入れたい方へ</span></summary>
   <p>古田台二丁目のごみの日（2026年度）を、いつも使っているカレンダーに予定として入れられます。</p>
   <div class="cal-add"><a class="btn sub" href="webcal://hitotema-do.github.io/gominavi/ics/r8/nishi-5.ics">iPhone のカレンダーに入れる</a><a class="btn sub" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fhitotema-do.github.io%2Fgominavi%2Fics%2Fr8%2Fnishi-5.ics" target="_blank" rel="noopener">Google カレンダーに入れる</a></div>
   <p class="small">2027年3月31日までの分です。新しい年度の分は、市の発表のあとにこのページに載せます。Google カレンダーは、スマホで追加の画面が出ないときは、パソコンでこのページを開いて押してください。西区で同じ収集日の町と共通です。いらなくなったら、カレンダーの設定からこのカレンダーを消せます。<a href="https://hitotema-do.github.io/gominavi/ics/r8/nishi-5.ics">ファイル（.ics）</a></p>
+  </details>
   <h2>月2回のごみの収集日（2026年度）</h2>
   <table class="months"><tr><th>月</th><th style="color:#6B4FA8">他プラ</th><th style="color:#2C7A3F">資源</th><th style="color:#4F5D6B">不燃</th><th style="color:#8A5A1E">大型</th></tr>
     <tr><th>4月</th><td>10日・24日</td><td>3日・17日</td><td>7日・21日</td><td>14日・24日（金）</td></tr>
