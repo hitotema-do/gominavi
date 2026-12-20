@@ -861,8 +861,8 @@
       noCollection: "収集なし",
       noticeClose: "このお知らせを閉じる",
       yearLast: "年内最後",
-      noticeYearEnd: (last, first) => `年末年始のごみ：<b>年内は${last}まで</b>、年始は${first}から`,
-      noticeYearEndOff: (to, first) => `<b>${to}まで、ふだんのごみ収集はお休み</b>です。${first}から通常どおり`,
+      noticeYearEnd: (last, first, town) => `年末年始のごみ：<b>${town ? "この町は" : ""}年内${town ? "" : "は"}${last}まで</b>、年始は${first}から`,
+      noticeYearEndOff: (to, first, town) => `<b>${town ? "この町は" : ""}${to}まで、ふだんのごみ収集はお休み</b>です。${first}から通常どおり`,
       noticeSkip: (d, kind, next) => `<b>${d}は${kind}の収集がありません。</b>${next ? `次は${next}` : ""}`,
       sharedArea: (a) => `リンクで送られた地域（${esc(a)}）を表示しています。`,
       keepArea: "この地域を保存する",
@@ -903,8 +903,8 @@
       noCollection: "No collection",
       noticeClose: "Close this notice",
       yearLast: "Last this year",
-      noticeYearEnd: (last, first) => `New Year holidays: <b>last collection ${last}</b>, resumes ${first}`,
-      noticeYearEndOff: (to, first) => `<b>No regular collection until ${to}.</b> It resumes ${first}`,
+      noticeYearEnd: (last, first, town) => `New Year holidays${town ? " (your area)" : ""}: <b>last collection ${last}</b>, resumes ${first}`,
+      noticeYearEndOff: (to, first, town) => `<b>No regular collection${town ? " in your area" : ""} until ${to}.</b> It resumes ${first}`,
       noticeSkip: (d, kind, next) => `<b>No collection of ${kind} on ${d}.</b>${next ? ` Next: ${next}` : ""}`,
       sharedArea: (a) => `Showing the area from a shared link (${esc(a)}).`,
       keepArea: "Save this area",
@@ -1216,7 +1216,7 @@
     if (ye && today >= addDays(ye.from, -YEAR_END_LEAD) && today < ye.first) {
       const before = today < ye.from;
       list.push(noticeHtml(`ye-${ymd(ye.from)}-${before ? "a" : "b"}`, "", "🎍",
-        before ? L().noticeYearEnd(md(ye.last), md(ye.first)) : L().noticeYearEndOff(md(ye.to), md(ye.first)), "nenmatsu/"));
+        before ? L().noticeYearEnd(md(ye.last), md(ye.first), mine) : L().noticeYearEndOff(md(ye.to), md(ye.first), mine), "nenmatsu/"));
     }
     $("notice").innerHTML = list.filter((h) => !closed.includes(h.match(/data-id="([^"]+)"/)[1])).join("");
   }
