@@ -47,6 +47,11 @@
 .links { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; }
 .crumb { font-size: 13px; color: var(--sub); }
 .crumb a { color: var(--sub); }
+.send { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 16px; }
+.line-btn { display: inline-block; background: #06C755; color: #fff; font-weight: 700; text-decoration: none; padding: 8px 16px; border-radius: 999px; }
+.qa { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 14px; }
+.qa p { margin: 0 0 4px; }
+.qa .q { font-weight: 700; }
 </style>
 <script>
 (function () {
@@ -61,6 +66,7 @@
     s.p.push(page);
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
+    try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
@@ -83,6 +89,7 @@
   <div id="next" data-start="2026-04-01" data-d="rkp--k-rks--kfrkp--k-rks--kfrkp-----ks--kfrkp--k-rks--kfrk---k-rkp--kfrks--k-rkp--kfrks--k-rkp--k-rks--kfrkp--k-rks--kfrk---k-rkp--kfrks--k-rkp--kfrks--k-rkp--kfrks--k-rkp--kfrks--k-rkp--k-rks--kfrkp--k-rks--kfrk---k-rkp--kfrks--k-rkp---frks--k-rkp--kfrks--k-rkp--kfrks--k-r----kprks--kfrkp--k-rks--kfrk---k-rkp--kfr-s--k-rkp--kfrks--k-rkp--kfrks--k-rkp---frks--k-r" data-o="6,20,41,48,62,76,97,111,125,139,153,167,188,202,219,230,244,258,279,293,307,321,335,349"></div>
   <p><a class="btn" href="../?from=town&amp;area=asaminami-oomachinishi1choume">大町西一丁目のカレンダーをゴミナビで見る</a></p>
   <p class="small">ゴミナビでは、町を選んでおくと、次に出せる日と品目の分け方をすぐに調べられます（無料・登録不要）。</p>
+  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%A4%A7%E7%94%BA%E8%A5%BF%E4%B8%80%E4%B8%81%E7%9B%AE%EF%BC%88%E5%BA%83%E5%B3%B6%E5%B8%82%E5%AE%89%E4%BD%90%E5%8D%97%E5%8C%BA%EF%BC%89%E3%81%AE%E3%81%94%E3%81%BF%E3%81%AE%E6%97%A5%0Ahttps%3A//hitotema-do.github.io/gominavi/machi/asaminami-oomachinishi1choume.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
   <details class="fold">
   <summary><h2>スマホのカレンダーに入れる</h2><span class="fold-sub">大町西一丁目のごみの日を、いつも使っているカレンダーに予定として入れたい方へ</span></summary>
   <div class="cal-add"><a class="btn sub" href="webcal://hitotema-do.github.io/gominavi/ics/r8/asaminami-6.ics">iPhone のカレンダーに入れる</a><a class="btn sub" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fhitotema-do.github.io%2Fgominavi%2Fics%2Fr8%2Fasaminami-6.ics" target="_blank" rel="noopener">Google カレンダーに入れる</a></div>

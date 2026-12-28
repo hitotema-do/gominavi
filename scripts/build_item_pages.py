@@ -80,11 +80,35 @@ COUNTER = r"""<script>
     s.p.push(page);
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
+    try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
 })();
 </script>"""
+
+DETAIL_PATH = ROOT / "data" / "item_detail.json"
+
+
+def line_share(text, url):
+    """「LINE で送る」のリンク（2026-12-28。ベスト10の9位）。送る先のリンクには ?from=line を付けて、
+    LINE から来た人を数えられるようにする。LINE の公式の送る画面（line.me/R/share）を開くだけで、何も送らない"""
+    msg = f"{text}\n{url}?from=line"
+    return (f'  <p class="send"><a class="line-btn" href="https://line.me/R/share?text={quote(msg)}" '
+            f'target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>')
+
+
+def detail_html(d):
+    """data/item_detail.json の「よくある質問」と、確かめた市のページ"""
+    out = ["  <h2>よくある質問</h2>"]
+    for q, a in d.get("faq", []):
+        out.append(f'  <div class="qa"><p class="q">{e(q)}</p><p>{e(a)}</p></div>')
+    if d.get("src"):
+        y, m, dd = d["checked"].split("-")
+        out.append(f'  <p class="small">{int(y)}年{int(m)}月{int(dd)}日に、広島市の次のページで確かめました：' + "、".join(
+            f'<a href="{e(u)}" rel="noopener">{e(n)}</a>（{int(up[5:7])}月{int(up[8:])}日更新）' for n, u, up in d["src"]) + "</p>")
+    return "\n".join(out)
+
 
 def fee_html(it):
     """大型ごみ・家電の手数料（items.json の fee。市の品目別一覧表より）"""
@@ -149,6 +173,11 @@ def page(title, desc, url, body, head=""):
 .links {{ display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; }}
 .crumb {{ font-size: 13px; color: var(--sub); }}
 .crumb a {{ color: var(--sub); }}
+.send {{ display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 16px; }}
+.line-btn {{ display: inline-block; background: #06C755; color: #fff; font-weight: 700; text-decoration: none; padding: 8px 16px; border-radius: 999px; }}
+.qa {{ border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 14px; }}
+.qa p {{ margin: 0 0 4px; }}
+.qa .q {{ font-weight: 700; }}
 </style>
 {head}{COUNTER}
 </head>
@@ -172,6 +201,7 @@ def page(title, desc, url, body, head=""):
 
 def main():
     items = json.loads((APP / "data" / "items.json").read_text(encoding="utf-8"))
+    detail = {k: v for k, v in json.loads(DETAIL_PATH.read_text(encoding="utf-8")).items() if not k.startswith("_")} if DETAIL_PATH.exists() else {}
     real = [it for it in items if it.get("c")]
     by_name = {it["n"]: it for it in real}
     aliases = {}
@@ -196,7 +226,8 @@ def main():
         url = f"{BASE}gomi/{slugs[n]}.html"
         al = aliases.get(n, [])
         title = f"{n}は何ごみ？捨て方・出し方｜広島市ゴミナビ"
-        desc = f"広島市で{n}を捨てるときは「{c}」です。{fee_text(it)}{it['h']}" + (f"（{'・'.join(al)}も同じ）" if al else "")
+        d = detail.get(n, {})
+        desc = f"広島市で{n}を捨てるときは「{c}」です。{d.get('desc', '')}{fee_text(it)}{it['h']}" + (f"（{'・'.join(al)}も同じ）" if al else "")
         parts = [f'  <p class="crumb"><a href="../">広島市ゴミナビ</a> ＞ <a href="./">品目から探す</a></p>',
                  f"  <h1>{e(n)}の捨て方（広島市）</h1>",
                  f'  <div class="ans"><span class="cat" style="background:{color}">{e(c)}</span>',
@@ -215,6 +246,9 @@ def main():
             parts.append(f'  <p class="small">補足：{e(it["note"])}</p>')
         if al:
             parts.append(f'  <p class="small">別の呼び方：{e("、".join(al))}</p>')
+        parts.append(line_share(f"広島市で「{n}」は「{c}」です。", url))
+        if d:
+            parts.append(detail_html(d))
         if kind:
             parts.append(f"  <h2>{e(kind)}の収集日</h2>")
             parts.append(f"  <p>{e(kind)}の収集日は、町によって違います。ゴミナビで町名を選ぶと、次に出せる日がすぐ分かります。<a href=\"../machi/\">町名からごみの日を探す</a>こともできます。</p>")

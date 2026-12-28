@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>モバイルバッテリーは何ごみ？捨て方・出し方｜広島市ゴミナビ</title>
-<meta name="description" content="広島市でモバイルバッテリーを捨てるときは「有害ごみ」です。端子部分をテープで覆い、資源ごみとは袋を分けて、ポリ袋に入れて「有害」と書いて出す。(収集日は「資源ごみ」と同じ日)">
+<meta name="description" content="広島市でモバイルバッテリーを捨てるときは「有害ごみ」です。ふくらんだ・こわれたものも出せます。端子部分をテープで覆い、資源ごみとは袋を分けて、ポリ袋に入れて「有害」と書いて出す。(収集日は「資源ごみ」と同じ日)">
 <link rel="canonical" href="https://hitotema-do.github.io/gominavi/gomi/もばいるばってりー.html">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="広島市ゴミナビ">
 <meta property="og:title" content="モバイルバッテリーは何ごみ？捨て方・出し方｜広島市ゴミナビ">
-<meta property="og:description" content="広島市でモバイルバッテリーを捨てるときは「有害ごみ」です。端子部分をテープで覆い、資源ごみとは袋を分けて、ポリ袋に入れて「有害」と書いて出す。(収集日は「資源ごみ」と同じ日)">
+<meta property="og:description" content="広島市でモバイルバッテリーを捨てるときは「有害ごみ」です。ふくらんだ・こわれたものも出せます。端子部分をテープで覆い、資源ごみとは袋を分けて、ポリ袋に入れて「有害」と書いて出す。(収集日は「資源ごみ」と同じ日)">
 <meta property="og:url" content="https://hitotema-do.github.io/gominavi/gomi/もばいるばってりー.html">
 <meta property="og:image" content="https://hitotema-do.github.io/gominavi/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,6 +27,11 @@
 .links { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; }
 .crumb { font-size: 13px; color: var(--sub); }
 .crumb a { color: var(--sub); }
+.send { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 16px; }
+.line-btn { display: inline-block; background: #06C755; color: #fff; font-weight: 700; text-decoration: none; padding: 8px 16px; border-radius: 999px; }
+.qa { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 14px; }
+.qa p { margin: 0 0 4px; }
+.qa .q { font-weight: 700; }
 </style>
 <script>
 (function () {
@@ -41,6 +46,7 @@
     s.p.push(page);
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
+    try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
@@ -54,6 +60,13 @@
   <div class="ans"><span class="cat" style="background:#2C7A3F">有害ごみ</span>
   <p class="how">端子部分をテープで覆い、資源ごみとは袋を分けて、ポリ袋に入れて「有害」と書いて出す。(収集日は「資源ごみ」と同じ日)</p></div>
   <p class="small">補足：破損・膨張したものも収集します。破損・膨張していないものは、区役所の充電式電池回収ボックスも利用できます。市HP「家庭ごみの正しい出し方」より</p>
+  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%BA%83%E5%B3%B6%E5%B8%82%E3%81%A7%E3%80%8C%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%90%E3%83%83%E3%83%86%E3%83%AA%E3%83%BC%E3%80%8D%E3%81%AF%E3%80%8C%E6%9C%89%E5%AE%B3%E3%81%94%E3%81%BF%E3%80%8D%E3%81%A7%E3%81%99%E3%80%82%0Ahttps%3A//hitotema-do.github.io/gominavi/gomi/%E3%82%82%E3%81%B0%E3%81%84%E3%82%8B%E3%81%B0%E3%81%A3%E3%81%A6%E3%82%8A%E3%83%BC.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
+  <h2>よくある質問</h2>
+  <div class="qa"><p class="q">ふくらんだ・こわれたモバイルバッテリーも出せる？</p><p>出せます。ふくらんだもの・こわれたものも、有害ごみとして市が収集します。袋に「有害」と書いて、資源ごみの日に出してください。区役所の回収ボックスには入れられません。</p></div>
+  <div class="qa"><p class="q">区役所の回収ボックスにも入れられる？</p><p>こわれていない・ふくらんでいないものは、全区役所の1階にある「充電式電池回収ボックス」に入れられます。入れ口（縦6.5cm・横13cm）に入るものだけです。使えるのは区役所が開いている平日8時30分〜17時15分です（祝日・8月6日・12月29日〜1月3日はお休み）。</p></div>
+  <div class="qa"><p class="q">どうして端子にテープを貼るの？</p><p>市は、モバイルバッテリーを「発火の危険性があるごみ」としています。端子をテープで覆い、ほかのごみと袋を分けて出すよう案内しています。</p></div>
+  <div class="qa"><p class="q">電池が取り外せない充電式の家電は？</p><p>できるだけ電池を使い切ってから、区役所などの小型家電回収ボックス（縦15cm・横30cm・奥行40cmの入れ口に入るもの）に入れられます。</p></div>
+  <p class="small">2026年12月28日に、広島市の次のページで確かめました：<a href="https://www.city.hiroshima.lg.jp/living/gomi-kankyo/1021277/1003072/1026095/1053346.html" rel="noopener">発火の危険性がある家庭ごみの安全な処理に向けて</a>（10月20日更新）、<a href="https://www.city.hiroshima.lg.jp/living/gomi-kankyo/1021277/1003072/1026095/1026096/1046707.html" rel="noopener">充電式電池のボックス回収</a>（10月8日更新）</p>
   <h2>資源ごみの収集日</h2>
   <p>資源ごみの収集日は、町によって違います。ゴミナビで町名を選ぶと、次に出せる日がすぐ分かります。<a href="../machi/">町名からごみの日を探す</a>こともできます。</p>
   <p><a class="btn" href="../?from=item&amp;q=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%90%E3%83%83%E3%83%86%E3%83%AA%E3%83%BC">モバイルバッテリーを次に出せる日を見る</a></p>

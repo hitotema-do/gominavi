@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
-from build_item_pages import COUNTER, e, page
+from build_item_pages import COUNTER, e, line_share, page
 from urllib.parse import quote as q
 
 from townmatch import find_town
@@ -174,6 +174,7 @@ def build_town(ward, town, data, start, same, fy, year, nurseries):
     parts.append(f'  <div id="next" data-start="{data["start"]}" data-d="{d_attr}" data-o="{o_attr}"></div>')
     parts.append(f'  <p><a class="btn" href="../?from=town&amp;area={ward["code"]}-{town["id"]}">{e(n)}のカレンダーをゴミナビで見る</a></p>')
     parts.append('  <p class="small">ゴミナビでは、町を選んでおくと、次に出せる日と品目の分け方をすぐに調べられます（無料・登録不要）。</p>')
+    parts.append(line_share(f"{n}（広島市{wn}）のごみの日", url))
 
     # スマホのカレンダーに入れる（100案の7位）
     end = start + dt.timedelta(len(sched["d"]) - 1)

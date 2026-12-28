@@ -27,6 +27,11 @@
 .links { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; }
 .crumb { font-size: 13px; color: var(--sub); }
 .crumb a { color: var(--sub); }
+.send { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 16px; }
+.line-btn { display: inline-block; background: #06C755; color: #fff; font-weight: 700; text-decoration: none; padding: 8px 16px; border-radius: 999px; }
+.qa { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 14px; }
+.qa p { margin: 0 0 4px; }
+.qa .q { font-weight: 700; }
 </style>
 <script>
 (function () {
@@ -41,6 +46,7 @@
     s.p.push(page);
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
+    try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
@@ -53,6 +59,7 @@
   <h1>缶(中身の入っている油缶・塗料缶)の捨て方（広島市）</h1>
   <div class="ans"><span class="cat" style="background:#A33A3A">市では収集しない</span>
   <p class="how">市では収集しません。販売店や処理業者に引き取りを依頼する。</p></div>
+  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%BA%83%E5%B3%B6%E5%B8%82%E3%81%A7%E3%80%8C%E7%BC%B6%28%E4%B8%AD%E8%BA%AB%E3%81%AE%E5%85%A5%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E6%B2%B9%E7%BC%B6%E3%83%BB%E5%A1%97%E6%96%99%E7%BC%B6%29%E3%80%8D%E3%81%AF%E3%80%8C%E5%B8%82%E3%81%A7%E3%81%AF%E5%8F%8E%E9%9B%86%E3%81%97%E3%81%AA%E3%81%84%E3%80%8D%E3%81%A7%E3%81%99%E3%80%82%0Ahttps%3A//hitotema-do.github.io/gominavi/gomi/%E3%81%8B%E3%82%93_%E3%81%AA%E3%81%8B%E3%81%BF%E3%81%AE%E3%81%84%E3%81%A3%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E3%81%82%E3%81%B6%E3%82%89%E3%81%8B%E3%82%93_%E3%81%A8%E3%82%8A%E3%82%87%E3%81%86%E3%81%8B%E3%82%93.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
   <h2>ほかの品目も調べる</h2>
   <p><a class="btn" href="../?from=item&amp;q=%E7%BC%B6%28%E4%B8%AD%E8%BA%AB%E3%81%AE%E5%85%A5%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E6%B2%B9%E7%BC%B6%E3%83%BB%E5%A1%97%E6%96%99%E7%BC%B6%29">ゴミナビで調べる</a></p>
   <h2>関連する品目</h2>

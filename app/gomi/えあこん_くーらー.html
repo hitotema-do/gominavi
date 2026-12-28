@@ -27,6 +27,11 @@
 .links { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; }
 .crumb { font-size: 13px; color: var(--sub); }
 .crumb a { color: var(--sub); }
+.send { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 16px; }
+.line-btn { display: inline-block; background: #06C755; color: #fff; font-weight: 700; text-decoration: none; padding: 8px 16px; border-radius: 999px; }
+.qa { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 14px; }
+.qa p { margin: 0 0 4px; }
+.qa .q { font-weight: 700; }
 </style>
 <script>
 (function () {
@@ -41,6 +46,7 @@
     s.p.push(page);
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
+    try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
@@ -64,6 +70,7 @@
   <p>3. 市に収集を頼む（リサイクル料金のほかに、収集運搬手数料が1台3,000円。大型ごみ受付センター 0570-082530 に申し込み）</p>
 </div>
   <p class="small">補足：(2)(3)の場合、事前に郵便局・ゆうちょ銀行窓口で、家電リサイクル料金を振り込む必要があります。</p>
+  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%BA%83%E5%B3%B6%E5%B8%82%E3%81%A7%E3%80%8C%E3%82%A8%E3%82%A2%E3%82%B3%E3%83%B3%28%E3%82%AF%E3%83%BC%E3%83%A9%E3%83%BC%29%E3%80%8D%E3%81%AF%E3%80%8C%E5%AE%B6%E9%9B%BB%E3%83%AA%E3%82%B5%E3%82%A4%E3%82%AF%E3%83%AB%E3%80%8D%E3%81%A7%E3%81%99%E3%80%82%0Ahttps%3A//hitotema-do.github.io/gominavi/gomi/%E3%81%88%E3%81%82%E3%81%93%E3%82%93_%E3%81%8F%E3%83%BC%E3%82%89%E3%83%BC.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
   <h2>ほかの品目も調べる</h2>
   <p><a class="btn" href="../?from=item&amp;q=%E3%82%A8%E3%82%A2%E3%82%B3%E3%83%B3%28%E3%82%AF%E3%83%BC%E3%83%A9%E3%83%BC%29">ゴミナビで調べる</a></p>
   <h2>関連する品目</h2>

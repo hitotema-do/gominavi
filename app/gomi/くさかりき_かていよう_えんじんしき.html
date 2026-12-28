@@ -27,6 +27,11 @@
 .links { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; }
 .crumb { font-size: 13px; color: var(--sub); }
 .crumb a { color: var(--sub); }
+.send { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 16px; }
+.line-btn { display: inline-block; background: #06C755; color: #fff; font-weight: 700; text-decoration: none; padding: 8px 16px; border-radius: 999px; }
+.qa { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 14px; }
+.qa p { margin: 0 0 4px; }
+.qa .q { font-weight: 700; }
 </style>
 <script>
 (function () {
@@ -41,6 +46,7 @@
     s.p.push(page);
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
+    try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
@@ -53,6 +59,7 @@
   <h1>草刈り機(家庭用)(エンジン式)の捨て方（広島市）</h1>
   <div class="ans"><span class="cat" style="background:#A33A3A">市では収集しない</span>
   <p class="how">市では収集しません。販売店や専門の処理業者に引き取りを依頼する。</p></div>
+  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%BA%83%E5%B3%B6%E5%B8%82%E3%81%A7%E3%80%8C%E8%8D%89%E5%88%88%E3%82%8A%E6%A9%9F%28%E5%AE%B6%E5%BA%AD%E7%94%A8%29%28%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%B3%E5%BC%8F%29%E3%80%8D%E3%81%AF%E3%80%8C%E5%B8%82%E3%81%A7%E3%81%AF%E5%8F%8E%E9%9B%86%E3%81%97%E3%81%AA%E3%81%84%E3%80%8D%E3%81%A7%E3%81%99%E3%80%82%0Ahttps%3A//hitotema-do.github.io/gominavi/gomi/%E3%81%8F%E3%81%95%E3%81%8B%E3%82%8A%E3%81%8D_%E3%81%8B%E3%81%A6%E3%81%84%E3%82%88%E3%81%86_%E3%81%88%E3%82%93%E3%81%98%E3%82%93%E3%81%97%E3%81%8D.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
   <h2>ほかの品目も調べる</h2>
   <p><a class="btn" href="../?from=item&amp;q=%E8%8D%89%E5%88%88%E3%82%8A%E6%A9%9F%28%E5%AE%B6%E5%BA%AD%E7%94%A8%29%28%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%B3%E5%BC%8F%29">ゴミナビで調べる</a></p>
   <h2>関連する品目</h2>
