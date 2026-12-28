@@ -81,6 +81,7 @@ COUNTER = r"""<script>
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
     try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
+    try { var u = new URL(location.href); if (u.searchParams.has("from")) { u.searchParams.delete("from"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
@@ -93,7 +94,7 @@ DETAIL_PATH = ROOT / "data" / "item_detail.json"
 def line_share(text, url):
     """「LINE で送る」のリンク（2026-12-28。ベスト10の9位）。送る先のリンクには ?from=line を付けて、
     LINE から来た人を数えられるようにする。LINE の公式の送る画面（line.me/R/share）を開くだけで、何も送らない"""
-    msg = f"{text}\n{url}?from=line"
+    msg = f"{text}\n{quote(url, safe=':/')}?from=line"
     return (f'  <p class="send"><a class="line-btn" href="https://line.me/R/share?text={quote(msg)}" '
             f'target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>')
 
@@ -242,13 +243,11 @@ def main():
             parts.append(RESERVE)
         if c == "家電リサイクル":
             parts.append(KADEN)
-        if it.get("note"):
+        if it.get("note") and not d:
             parts.append(f'  <p class="small">補足：{e(it["note"])}</p>')
         if al:
             parts.append(f'  <p class="small">別の呼び方：{e("、".join(al))}</p>')
         parts.append(line_share(f"広島市で「{n}」は「{c}」です。", url))
-        if d:
-            parts.append(detail_html(d))
         if kind:
             parts.append(f"  <h2>{e(kind)}の収集日</h2>")
             parts.append(f"  <p>{e(kind)}の収集日は、町によって違います。ゴミナビで町名を選ぶと、次に出せる日がすぐ分かります。<a href=\"../machi/\">町名からごみの日を探す</a>こともできます。</p>")
@@ -259,6 +258,8 @@ def main():
         parts.append(f'  <p><a class="btn" href="../?from=item&amp;q={q}">{e(label)}</a></p>')
         if kind:
             parts.append('  <p class="small">初めての方は、区と町を選ぶと表示されます（無料・登録不要）。</p>')
+        if d:  # よくある質問は、答えと「次に出せる日」のボタンのあと（すぐ分かることを先に）
+            parts.append(detail_html(d))
         # 関連：名前が似ているもの → 同じ区分で50音が近いもの
         b = base_name(n)
         tail = b[-2:] if len(b) >= 3 and re.fullmatch(r"[\u4e00-\u9fff]{2}", b[-2:]) else None

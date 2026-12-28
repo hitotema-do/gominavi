@@ -47,6 +47,7 @@
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
     try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
+    try { var u = new URL(location.href); if (u.searchParams.has("from")) { u.searchParams.delete("from"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
@@ -60,7 +61,7 @@
   <div class="ans"><span class="cat" style="background:#4F5D6B">不燃ごみ</span>
   <p class="how">透明または半透明のじょうぶなポリ袋に入れて出す。</p></div>
   <p class="small">補足：最長の辺の長さまたは最大径が30cm以上のものは「大型ごみ」※電動は小型家電対象(表の上参照)</p>
-  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%BA%83%E5%B3%B6%E5%B8%82%E3%81%A7%E3%80%8C%E6%A5%BD%E5%99%A8%28%E3%81%9D%E3%81%AE%E4%BB%96%28%E8%A4%87%E5%90%88%E7%B4%A0%E6%9D%90%29%29%E3%80%8D%E3%81%AF%E3%80%8C%E4%B8%8D%E7%87%83%E3%81%94%E3%81%BF%E3%80%8D%E3%81%A7%E3%81%99%E3%80%82%0Ahttps%3A//hitotema-do.github.io/gominavi/gomi/%E3%81%8C%E3%81%A3%E3%81%8D_%E3%81%9D%E3%81%AE%E3%81%BB%E3%81%8B_%E3%81%B5%E3%81%8F%E3%81%94%E3%81%86%E3%81%9D%E3%81%96%E3%81%84.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
+  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%BA%83%E5%B3%B6%E5%B8%82%E3%81%A7%E3%80%8C%E6%A5%BD%E5%99%A8%28%E3%81%9D%E3%81%AE%E4%BB%96%28%E8%A4%87%E5%90%88%E7%B4%A0%E6%9D%90%29%29%E3%80%8D%E3%81%AF%E3%80%8C%E4%B8%8D%E7%87%83%E3%81%94%E3%81%BF%E3%80%8D%E3%81%A7%E3%81%99%E3%80%82%0Ahttps%3A//hitotema-do.github.io/gominavi/gomi/%25E3%2581%258C%25E3%2581%25A3%25E3%2581%258D_%25E3%2581%259D%25E3%2581%25AE%25E3%2581%25BB%25E3%2581%258B_%25E3%2581%25B5%25E3%2581%258F%25E3%2581%2594%25E3%2581%2586%25E3%2581%259D%25E3%2581%2596%25E3%2581%2584.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
   <h2>不燃ごみの収集日</h2>
   <p>不燃ごみの収集日は、町によって違います。ゴミナビで町名を選ぶと、次に出せる日がすぐ分かります。<a href="../machi/">町名からごみの日を探す</a>こともできます。</p>
   <p><a class="btn" href="../?from=item&amp;q=%E6%A5%BD%E5%99%A8%28%E3%81%9D%E3%81%AE%E4%BB%96%28%E8%A4%87%E5%90%88%E7%B4%A0%E6%9D%90%29%29">楽器(その他(複合素材))を次に出せる日を見る</a></p>

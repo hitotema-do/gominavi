@@ -47,6 +47,7 @@
     localStorage.setItem(KEY, JSON.stringify(s));
     var ref = ""; try { ref = new URL(document.referrer).hostname; if (ref === location.hostname) ref = "self"; } catch (e) {}
     try { var f = new URLSearchParams(location.search).get("from"); if (f && /^[a-z]{1,20}$/.test(f)) ref = f; } catch (e) {}
+    try { var u = new URL(location.href); if (u.searchParams.has("from")) { u.searchParams.delete("from"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
     navigator.sendBeacon("https://hitotema-count.hitotema-do.workers.dev/page",
       new Blob([JSON.stringify({ a: APP, p: page, r: ref })], { type: "text/plain" }));
   } catch (e) {}
@@ -59,7 +60,7 @@
   <h1>化学薬品の捨て方（広島市）</h1>
   <div class="ans"><span class="cat" style="background:#A33A3A">市では収集しない</span>
   <p class="how">市では収集しません。販売店や処理業者に引き取りを依頼する。</p></div>
-  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%BA%83%E5%B3%B6%E5%B8%82%E3%81%A7%E3%80%8C%E5%8C%96%E5%AD%A6%E8%96%AC%E5%93%81%E3%80%8D%E3%81%AF%E3%80%8C%E5%B8%82%E3%81%A7%E3%81%AF%E5%8F%8E%E9%9B%86%E3%81%97%E3%81%AA%E3%81%84%E3%80%8D%E3%81%A7%E3%81%99%E3%80%82%0Ahttps%3A//hitotema-do.github.io/gominavi/gomi/%E3%81%8B%E3%81%8C%E3%81%8F%E3%82%84%E3%81%8F%E3%81%B2%E3%82%93.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
+  <p class="send"><a class="line-btn" href="https://line.me/R/share?text=%E5%BA%83%E5%B3%B6%E5%B8%82%E3%81%A7%E3%80%8C%E5%8C%96%E5%AD%A6%E8%96%AC%E5%93%81%E3%80%8D%E3%81%AF%E3%80%8C%E5%B8%82%E3%81%A7%E3%81%AF%E5%8F%8E%E9%9B%86%E3%81%97%E3%81%AA%E3%81%84%E3%80%8D%E3%81%A7%E3%81%99%E3%80%82%0Ahttps%3A//hitotema-do.github.io/gominavi/gomi/%25E3%2581%258B%25E3%2581%258C%25E3%2581%258F%25E3%2582%2584%25E3%2581%258F%25E3%2581%25B2%25E3%2582%2593.html%3Ffrom%3Dline" target="_blank" rel="noopener">LINE で送る</a><span class="small">家族や知り合いに、このページを送れます</span></p>
   <h2>ほかの品目も調べる</h2>
   <p><a class="btn" href="../?from=item&amp;q=%E5%8C%96%E5%AD%A6%E8%96%AC%E5%93%81">ゴミナビで調べる</a></p>
   <h2>関連する品目</h2>
